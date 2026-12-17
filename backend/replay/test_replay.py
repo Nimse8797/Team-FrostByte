@@ -13,6 +13,7 @@ def test_replay_is_deterministic_and_labelled(sid):
     assert a["advice"] in ("proceed_with_care", "postpone_or_reassess")
     assert len(a["results"]) >= 3
     assert any("HISTORICAL REPLAY" in w for w in a["quality"]["warnings"])
+    assert a["replayMeta"]["scenarioId"] == sid
 
 
 def test_unknown_scenario():
@@ -21,4 +22,4 @@ def test_unknown_scenario():
 
 
 def test_gap_scenario_has_unknown_segments():
-    assert run_replay("replay-2026-01-11-partial")["quality"]["missingSegmentsCount"] > 0
+    assert run_replay("replay-2025-12-29-partial")["quality"]["missingSegmentsCount"] > 0
