@@ -1,0 +1,153 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  FrostByte - FogWindow Winter SafeRoute
+  AWS serverless infrastructure
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: http://localhost:5173
+    Description: Frontend origin allowed to call the API from a browser.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 28
+    MemorySize: 256
+
+Resources:
+
+  # API Gateway will receive frontend requests
+  FrostByteApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: Prod
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  FrostByteCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  FrostByteFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: FrostByteLogGroup
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-frostbyte-api"
+      CodeUri: ..
+      Handler: backend.api.handler.lambda_handler
+      Environment:
+        Variables:
+          CACHE_TABLE_NAME: !Ref FrostByteCacheTable
+          CACHE_TTL_SECONDS: '1800'
+          CACHE_ENABLED: 'true'
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+              Resource: !GetAtt FrostByteCacheTable.Arn
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostByteApi
+            Path: /health
+            Method: GET
+        Plan:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostByteApi
+            Path: /plan
+            Method: POST
+        Replay:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostByteApi
+            Path: /replay
+            Method: POST
+
+  FrostByteLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-frostbyte-api"
+      RetentionInDays: 14
+
+  FrostByteErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-lambda-errors"
+      AlarmDescription: FrostByte Lambda errors in the last five minutes.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FrostByteFunction
+
+  FrostByteThrottlesAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-lambda-throttles"
+      AlarmDescription: FrostByte Lambda throttles in the last five minutes.
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FrostByteFunction
+
+  FrostByteDurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${AWS::StackName}-lambda-near-timeout"
+      AlarmDescription: FrostByte Lambda duration approached the configured timeout.
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 20000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref FrostByteFunction
+
+Outputs:
+
+  ApiUrl:
+    Description: FrostByte API Gateway URL
+    Value: !Sub "https://${FrostByteApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"

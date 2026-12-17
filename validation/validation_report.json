@@ -1,0 +1,65 @@
+{
+  "precision": 0.887,
+  "recall": 0.366,
+  "falseAlarmRate": 0.047,
+  "missRate": 0.634,
+  "coveragePct": 100.0,
+  "sampleCount": 682,
+  "counts": {
+    "truePositive": 126,
+    "falsePositive": 16,
+    "falseNegative": 218,
+    "trueNegative": 322
+  },
+  "stationsRequested": 2,
+  "stationsWithData": 1,
+  "byStation": {
+    "VIDP": {
+      "precision": 0.887,
+      "recall": 0.366,
+      "falseAlarmRate": 0.047,
+      "missRate": 0.634,
+      "coveragePct": 100.0,
+      "sampleCount": 682,
+      "counts": {
+        "truePositive": 126,
+        "falsePositive": 16,
+        "falseNegative": 218,
+        "trueNegative": 322
+      },
+      "metarReports": 2966,
+      "failedMetarChunks": 0
+    },
+    "VIAG": {
+      "precision": null,
+      "recall": null,
+      "falseAlarmRate": null,
+      "missRate": null,
+      "coveragePct": 0.0,
+      "sampleCount": 0,
+      "counts": {
+        "truePositive": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "trueNegative": 0
+      },
+      "metarReports": 0,
+      "failedMetarChunks": 0,
+      "note": "No METAR visibility data returned for this station."
+    }
+  },
+  "eventThresholdM": 1000,
+  "period": {
+    "start": "2025-12-01",
+    "end": "2026-01-31"
+  },
+  "limitations": [
+    "Airport METAR is a point observation and does not represent the whole highway.",
+    "Forecast is taken at the airport coordinates, so road-to-airport distance is not tested.",
+    "Event threshold is a project choice (visibility < 1000 m), not an official standard.",
+    "Only the fog-prone hours (about 00:30-11:30 IST) of one winter period are compared.",
+    "METAR visibility is reported in coarse steps; hours with no METAR within 30 min are skipped.",
+    "Small sample size; results are indicative, not a calibrated safety claim.",
+    "VIAG: no METAR visibility data available from the source, so the corridor is validated at the other station only."
+  ]
+}
