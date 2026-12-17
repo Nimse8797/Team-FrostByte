@@ -140,7 +140,7 @@ def pair_up(forecast, obs):
                     best = (gap, obs[j][1])
         if best is None:
             continue                           # no METAR close enough
-        pairs.append({"forecastM": fvis, "observedM": best[1], "gapMin": best[0]})
+        pairs.append({"forecastM": fvis, "observedM": best[1], "gapMin": best[0], "time": hour})
     return pairs, total
 
 

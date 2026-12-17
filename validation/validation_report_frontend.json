@@ -1,0 +1,81 @@
+{
+  "corridor": "Delhi - Agra corridor (validated at Delhi airport VIDP only)",
+  "samplePeriod": "1 Dec 2025 to 31 Jan 2026 (fog-prone hours, about 00:30-11:30 IST)",
+  "lowVisibilityThresholdM": 1000,
+  "totalPlannedSamples": 682,
+  "usablePairedSamples": 682,
+  "metrics": {
+    "precision": 0.887,
+    "recall": 0.366,
+    "falseAlarmRate": 0.047,
+    "missRate": 0.634,
+    "coveragePct": 100.0
+  },
+  "stations": [
+    {
+      "icao": "VIDP",
+      "stationName": "Indira Gandhi Intl (Delhi)",
+      "corridorAnchor": "Delhi airport point (forecast taken at the airport coordinates)",
+      "avgDistanceToSampleKm": 0,
+      "observationOffsetMin": 0,
+      "samplesCompared": 682,
+      "hits": 126,
+      "misses": 218,
+      "falseAlarms": 16,
+      "correctNegatives": 322
+    }
+  ],
+  "hourlyTrace": [
+    {
+      "hourLabel": "05:30",
+      "forecastVisibilityM": 9380,
+      "metarObservedM": 257,
+      "thresholdM": 1000,
+      "outcome": "Miss"
+    },
+    {
+      "hourLabel": "06:30",
+      "forecastVisibilityM": 9380,
+      "metarObservedM": 257,
+      "thresholdM": 1000,
+      "outcome": "Miss"
+    },
+    {
+      "hourLabel": "07:30",
+      "forecastVisibilityM": 10640,
+      "metarObservedM": 402,
+      "thresholdM": 1000,
+      "outcome": "Miss"
+    },
+    {
+      "hourLabel": "08:30",
+      "forecastVisibilityM": 10640,
+      "metarObservedM": 595,
+      "thresholdM": 1000,
+      "outcome": "Miss"
+    },
+    {
+      "hourLabel": "09:30",
+      "forecastVisibilityM": 11720,
+      "metarObservedM": 998,
+      "thresholdM": 1000,
+      "outcome": "Miss"
+    },
+    {
+      "hourLabel": "10:30",
+      "forecastVisibilityM": 13160,
+      "metarObservedM": 1802,
+      "thresholdM": 1000,
+      "outcome": "Correct Clear"
+    }
+  ],
+  "limitations": [
+    "Airport METAR is a point observation and does not represent the whole highway.",
+    "Forecast is taken at the airport coordinates, so road-to-airport distance is not tested.",
+    "Event threshold is a project choice (visibility < 1000 m), not an official standard.",
+    "Only the fog-prone hours (about 00:30-11:30 IST) of one winter period are compared.",
+    "METAR visibility is reported in coarse steps; hours with no METAR within 30 min are skipped.",
+    "Small sample size; results are indicative, not a calibrated safety claim.",
+    "VIAG: no METAR visibility data available from the source, so the corridor is validated at the other station only."
+  ]
+}
