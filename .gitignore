@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

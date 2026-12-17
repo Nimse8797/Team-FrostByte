@@ -1,0 +1,90 @@
+{
+  "results": [
+    {
+      "departure": "2026-12-18T05:00:00+05:30",
+      "routes": [
+        {
+          "routeId": "r1",
+          "routeName": "Yamuna Expressway (NE-2)",
+          "roadSummary": "Access-controlled 6-lane expressway via Greater Noida & Jewar",
+          "distanceKm": 212,
+          "durationMin": 185,
+          "fogMinutes": 112,
+          "fogAdjustedMin": 230,
+          "fogAvoidanceScore": 39,
+          "compositeExposureScore": 72,
+          "peakSegmentLevel": "dense",
+          "peakSegmentName": "Jewar Open Plains & Toll → Tappal – Khair Interchange",
+          "peakSegmentIndex": 4,
+          "segments": [
+            {
+              "segmentId": "r1-s1",
+              "segmentName": "Delhi → Mahamaya – Noida Sec 128",
+              "coordinates": [[28.6139, 77.209], [28.532, 77.345]],
+              "samplePoint": [28.573, 77.277],
+              "distanceKm": 22,
+              "travelMin": 22,
+              "estimatedArrival": "2026-12-18T05:11:00+05:30",
+              "visibilityM": 150,
+              "level": "dense",
+              "fogWeight": 1.0,
+              "dataSource": "open-meteo-hourly",
+              "dataAgeMin": 18
+            },
+            {
+              "segmentId": "r1-s2",
+              "segmentName": "Mahamaya → Greater Noida Zero Point",
+              "coordinates": [[28.532, 77.345], [28.448, 77.515]],
+              "samplePoint": [28.49, 77.43],
+              "distanceKm": 24,
+              "travelMin": 20,
+              "estimatedArrival": "2026-12-18T05:32:00+05:30",
+              "visibilityM": 170,
+              "level": "dense",
+              "fogWeight": 1.0,
+              "dataSource": "open-meteo-hourly",
+              "dataAgeMin": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "departure": "2026-12-18T07:30:00+05:30",
+      "routes": [
+        {
+          "routeId": "r1",
+          "routeName": "Yamuna Expressway (NE-2)",
+          "roadSummary": "Access-controlled 6-lane expressway via Greater Noida & Jewar",
+          "distanceKm": 212,
+          "durationMin": 185,
+          "fogMinutes": 14,
+          "fogAdjustedMin": 191,
+          "fogAvoidanceScore": 92,
+          "compositeExposureScore": 14,
+          "peakSegmentLevel": "light",
+          "peakSegmentName": "Jewar Open Plains & Toll → Tappal – Khair Interchange",
+          "peakSegmentIndex": 4,
+          "segments": []
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "departure": "2026-12-18T07:30:00+05:30",
+    "routeId": "r1",
+    "routeName": "Yamuna Expressway (NE-2)",
+    "reason": "Lower predicted fog exposure (14 fog min vs 112 fog min at 05:00 IST)",
+    "explanation": "Departing at 07:30 IST on Yamuna Expressway yields lower predicted fog exposure as early-morning radiation fog clears along Jewar and Bajna segments. Forecast conditions may change."
+  },
+  "advice": "proceed_with_care",
+  "quality": {
+    "weatherCoveragePct": 100,
+    "confidence": "high",
+    "forecastLeadHours": 4,
+    "dataAsOf": "2026-12-17T12:30:00+05:30",
+    "missingSegmentsCount": 0,
+    "totalSegmentsCount": 210,
+    "warnings": []
+  }
+}

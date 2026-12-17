@@ -1,0 +1,24 @@
+{
+  "origin": {
+    "label": "New Delhi (Connaught Place)",
+    "lat": 28.6139,
+    "lng": 77.209
+  },
+  "destination": {
+    "label": "Agra (Taj East / Inner Ring)",
+    "lat": 27.1767,
+    "lng": 78.0081
+  },
+  "departureWindow": {
+    "startIso": "2026-12-18T05:00:00+05:30",
+    "endIso": "2026-12-18T08:00:00+05:30",
+    "stepMinutes": 30
+  },
+  "mode": "cab",
+  "preferences": {
+    "maxExposureMinutes": 45,
+    "minCoveragePct": 75,
+    "alphaSlowdown": 0.4,
+    "includeMinorRoadPenalty": true
+  }
+}
