@@ -8,7 +8,7 @@ def load():
         from . import stubs
         return stubs
     # Member 3: provide these names (or tell Member 1 the real ones)
+    from backend.cache.weather import get_weather
     from backend.risk import classify, evaluate_advice, route_metrics
-    from backend.weather import get_weather
     return SimpleNamespace(get_weather=get_weather, classify=classify, route_metrics=route_metrics,
                            evaluate_advice=evaluate_advice, warnings=[])

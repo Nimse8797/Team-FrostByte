@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkHealth, fetchReplayScenario, fetchTripPlan } from './api';
+import { DEFAULT_PLAN_REQUEST } from '../mocks/mockGenerator';
+
+function mockHangingFetch() {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      (_url: unknown, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        })
+    )
+  );
+}
+
+describe('live API timeouts', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockHangingFetch();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps health timeout at 5 seconds', async () => {
+    const promise = checkHealth('live', 'https://api.example');
+    const assertion = expect(promise).rejects.toMatchObject({
+      code: 'TIMEOUT',
+      message: 'API request timed out after 5 seconds.',
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    await assertion;
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.example/health',
+      expect.objectContaining({ method: 'GET' })
+    );
+  });
+
+  it('uses a 35 second timeout for plan', async () => {
+    const promise = fetchTripPlan({
+      request: DEFAULT_PLAN_REQUEST,
+      mode: 'live',
+      apiBaseUrl: 'https://api.example',
+    });
+    const assertion = expect(promise).rejects.toMatchObject({
+      code: 'TIMEOUT',
+      message: 'API request timed out after 35 seconds.',
+    });
+    await vi.advanceTimersByTimeAsync(35000);
+    await assertion;
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.example/plan',
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
+
+  it('uses a 35 second timeout for replay', async () => {
+    const promise = fetchReplayScenario({
+      scenarioId: 'test',
+      mode: 'live',
+      apiBaseUrl: 'https://api.example',
+    });
+    const assertion = expect(promise).rejects.toMatchObject({
+      code: 'TIMEOUT',
+      message: 'API request timed out after 35 seconds.',
+    });
+    await vi.advanceTimersByTimeAsync(35000);
+    await assertion;
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.example/replay',
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
+
+  it('does not send Content-Type on GET requests', async () => {
+    const promise = checkHealth('live', 'https://api.example');
+    const assertion = expect(promise).rejects.toMatchObject({ code: 'TIMEOUT' });
+    await vi.advanceTimersByTimeAsync(5000);
+    await assertion;
+    const init = vi.mocked(fetch).mock.calls[0][1];
+    expect(init?.headers).toEqual({});
+  });
+
+  it('reports a missing live URL consistently for health', async () => {
+    await expect(checkHealth('live', '')).rejects.toMatchObject({ code: 'MISSING_API_URL' });
+  });
+
+  it('reports a missing live URL consistently for plan', async () => {
+    await expect(
+      fetchTripPlan({ request: DEFAULT_PLAN_REQUEST, mode: 'live', apiBaseUrl: '' })
+    ).rejects.toMatchObject({ code: 'MISSING_API_URL' });
+  });
+
+  it('reports a missing live URL consistently for replay', async () => {
+    await expect(
+      fetchReplayScenario({ scenarioId: 'test', mode: 'live', apiBaseUrl: '' })
+    ).rejects.toMatchObject({ code: 'MISSING_API_URL' });
+  });
+});

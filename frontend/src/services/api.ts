@@ -22,6 +22,17 @@ export class ApiError extends Error {
   }
 }
 
+function liveApiBaseUrl(apiBaseUrl: string): string {
+  const cleanBase = apiBaseUrl.replace(/\/+$/, '');
+  if (!cleanBase) {
+    throw new ApiError(
+      'Live API URL is not configured. Open API Settings in the top bar or switch to Mock Contract mode.',
+      'MISSING_API_URL'
+    );
+  }
+  return cleanBase;
+}
+
 export function getDefaultApiBaseUrl(): string {
   return (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '';
 }
@@ -73,12 +84,13 @@ async function fetchJsonWithTimeout<T>(
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const hasBody = init.body !== undefined && init.body !== null;
   try {
     const res = await fetch(url, {
       ...init,
       signal: controller.signal,
       headers: {
-        'Content-Type': 'application/json',
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
         ...(init.headers || {}),
       },
     });
@@ -96,7 +108,7 @@ async function fetchJsonWithTimeout<T>(
   } catch (err) {
     if (err instanceof ApiError) throw err;
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new ApiError('API request timed out after 10 seconds.', 'TIMEOUT');
+      throw new ApiError(`API request timed out after ${timeoutMs / 1000} seconds.`, 'TIMEOUT');
     }
     throw new ApiError(
       err instanceof Error ? err.message : 'Unable to reach FogWindow API endpoint.',
@@ -111,7 +123,7 @@ export async function checkHealth(
   mode: DataSourceMode,
   apiBaseUrl: string
 ): Promise<HealthResponse> {
-  if (mode === 'mock' || !apiBaseUrl) {
+  if (mode === 'mock') {
     return {
       status: 'ok',
       version: '1.0.0-mock',
@@ -119,7 +131,7 @@ export async function checkHealth(
       timestamp: new Date().toISOString(),
     };
   }
-  const cleanBase = apiBaseUrl.replace(/\/+$/, '');
+  const cleanBase = liveApiBaseUrl(apiBaseUrl);
   return fetchJsonWithTimeout<HealthResponse>(`${cleanBase}/health`, { method: 'GET' }, 5000);
 }
 
@@ -263,17 +275,15 @@ export async function fetchTripPlan(params: {
   }
 
   if (mode === 'live') {
-    if (!apiBaseUrl) {
-      throw new ApiError(
-        'Live API URL is not configured. Open API Settings in the top bar or switch to Mock Contract mode.',
-        'MISSING_API_URL'
-      );
-    }
-    const cleanBase = apiBaseUrl.replace(/\/+$/, '');
-    return fetchJsonWithTimeout<PlanResponse>(`${cleanBase}/plan`, {
-      method: 'POST',
-      body: JSON.stringify(request),
-    });
+    const cleanBase = liveApiBaseUrl(apiBaseUrl);
+    return fetchJsonWithTimeout<PlanResponse>(
+      `${cleanBase}/plan`,
+      {
+        method: 'POST',
+        body: JSON.stringify(request),
+      },
+      35000
+    );
   }
 
   // Mock contract mode with realistic latency
@@ -291,12 +301,16 @@ export async function fetchReplayScenario(params: {
   apiBaseUrl: string;
 }): Promise<PlanResponse> {
   const { scenarioId, mode, apiBaseUrl } = params;
-  if (mode === 'live' && apiBaseUrl) {
-    const cleanBase = apiBaseUrl.replace(/\/+$/, '');
-    return fetchJsonWithTimeout<PlanResponse>(`${cleanBase}/replay`, {
-      method: 'POST',
-      body: JSON.stringify({ scenarioId }),
-    });
+  if (mode === 'live') {
+    const cleanBase = liveApiBaseUrl(apiBaseUrl);
+    return fetchJsonWithTimeout<PlanResponse>(
+      `${cleanBase}/replay`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ scenarioId }),
+      },
+      35000
+    );
   }
   await new Promise((r) => setTimeout(r, 200));
   return buildReplayResponse(scenarioId);
