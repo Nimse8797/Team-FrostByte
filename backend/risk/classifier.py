@@ -13,7 +13,7 @@ import math
 
 # Tunable settings
 MAX_DATA_AGE_MIN = 180        # older than this = stale -> unknown
-FALLBACK_LEVEL = "light"      # cautious level when only the humidity proxy fires
+FALLBACK_LEVEL = "moderate"      # cautious level when only the humidity proxy fires
 FALLBACK_HUMIDITY_MIN = 95    # %
 FALLBACK_DEW_GAP_MAX = 1.0    # deg C
 FALLBACK_WIND_MAX = 2.0       # m/s

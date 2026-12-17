@@ -100,7 +100,7 @@ def forecast_lead_hours(arrival_iso, now=None):
     return round((_parse_time(arrival_iso) - now).total_seconds() / 3600, 1)
 
 
-def weather_for_point(lat, lon, arrival_iso):
+def weather_for_point(lat, lon, arrival_iso, record=None):
     """
     Weather + fog level for one point at its estimated arrival time.
     Returns: visibilityM, level, fogWeight, dataSource, fallbackSignal,
@@ -112,7 +112,7 @@ def weather_for_point(lat, lon, arrival_iso):
     result = classify_point()                    # starts as "unknown"
     result.update({"dataAgeMin": None, "validFor": None, "warning": None})
 
-    record = fetch_hourly(lat, lon)
+    record = record or fetch_hourly(lat, lon)
     if "error" in record:
         result["warning"] = record["error"]
         return result
