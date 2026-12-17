@@ -109,6 +109,16 @@ def test_ttl_is_clamped_to_safe_maximum():
     assert written["ttl"] == int(written["expiresAt"])
 
 
+def test_put_never_writes_python_floats():
+    table = FakeTable()
+    cache = make_cache(table, now=1000.75, ttl=60)
+    cache.put("key", {"visibilityM": 600})
+    written = table.calls[0][1]["Item"]
+    assert isinstance(written["cachedAt"], int)
+    assert isinstance(written["expiresAt"], int)
+    assert isinstance(written["ttl"], int)
+
+
 def test_weather_hit_returns_datetime_records(monkeypatch):
     times = [datetime(2026, 12, 19, 4, 0, tzinfo=timezone.utc)]
     payload = weather._encode({"times": times, "vars": {"visibility": [600]}, "fetched_at": 990})

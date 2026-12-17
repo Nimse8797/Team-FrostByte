@@ -104,7 +104,7 @@ export const ValidationView: React.FC<ValidationViewProps> = ({ report }) => {
             Hourly Forecast Visibility vs. Nearby METAR Observations
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Sample trace showing hits, a 07:30 false alarm, and an 08:30 localized miss
+            24 Dec 2025 trace comparing Open-Meteo gridded forecast against VIDP airport METAR observations
           </p>
 
           <div className="mt-4 h-[270px] w-full">

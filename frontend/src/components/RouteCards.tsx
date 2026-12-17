@@ -43,7 +43,9 @@ export const RouteCards: React.FC<RouteCardsProps> = ({
         </span>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-3">
+      <div
+        className={`grid gap-3 ${routes.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}
+      >
         {routes.map((route, idx) => {
           const isSelected = route.routeId === selectedRouteId;
           const isRecommended =

@@ -7,10 +7,17 @@ Description: >
   AWS serverless infrastructure
 
 Parameters:
-  AllowedOrigin:
-    Type: String
+  AllowedOrigins:
+    Type: CommaDelimitedList
     Default: http://localhost:5173
-    Description: Frontend origin allowed to call the API from a browser.
+    Description: Comma-separated frontend origins allowed to call the API from a browser.
+  RouteProvider:
+    Type: String
+    Default: aws
+    AllowedValues:
+      - aws
+      - fixture
+    Description: Route provider backend ('aws' for Amazon Location geo-routes, 'fixture' for saved corridor fallback).
 
 Globals:
   Function:
@@ -26,8 +33,7 @@ Resources:
     Properties:
       StageName: Prod
       CorsConfiguration:
-        AllowOrigins:
-          - !Ref AllowedOrigin
+        AllowOrigins: !Ref AllowedOrigins
         AllowMethods:
           - GET
           - POST
@@ -61,6 +67,7 @@ Resources:
           CACHE_TABLE_NAME: !Ref FrostByteCacheTable
           CACHE_TTL_SECONDS: '1800'
           CACHE_ENABLED: 'true'
+          ROUTE_PROVIDER: !Ref RouteProvider
       Policies:
         - Version: '2012-10-17'
           Statement:
@@ -69,6 +76,10 @@ Resources:
                 - dynamodb:GetItem
                 - dynamodb:PutItem
               Resource: !GetAtt FrostByteCacheTable.Arn
+            - Effect: Allow
+              Action:
+                - geo-routes:CalculateRoutes
+              Resource: '*'
       Events:
         Health:
           Type: HttpApi
@@ -149,5 +160,5 @@ Resources:
 Outputs:
 
   ApiUrl:
-    Description: FrostByte API Gateway URL
-    Value: !Sub "https://${FrostByteApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+    Description: FrostByte API Gateway URL (Prod stage)
+    Value: !Sub "https://${FrostByteApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod"

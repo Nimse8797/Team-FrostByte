@@ -62,6 +62,7 @@ export function App() {
   );
   const [replayPlan, setReplayPlan] = useState<PlanResponse | null>(null);
   const [loadingReplay, setLoadingReplay] = useState(false);
+  const [replayError, setReplayError] = useState<{ message: string; code?: string } | null>(null);
   const [replayDeparture, setReplayDeparture] = useState<string>('');
   const [replayRouteId, setReplayRouteId] = useState<string>('r1');
   const [replaySegmentId, setReplaySegmentId] = useState<string | null>(null);
@@ -119,6 +120,7 @@ export function App() {
   const runReplay = useCallback(
     async (scenarioId: string, mode: DataSourceMode, baseUrl: string) => {
       setLoadingReplay(true);
+      setReplayError(null);
       try {
         const res = await fetchReplayScenario({
           scenarioId,
@@ -127,6 +129,12 @@ export function App() {
         });
         setReplayPlan(res);
         syncSelectionFromPlan(res, true);
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setReplayError({ message: err.message, code: err.code });
+        } else {
+          setReplayError({ message: 'Unexpected error while loading replay scenario.' });
+        }
       } finally {
         setLoadingReplay(false);
       }
@@ -167,6 +175,7 @@ export function App() {
     setSimulatedState(nextSim);
     void handleTestHealth(nextMode, nextUrl);
     void runPlanner(planRequest, nextMode, nextUrl, nextSim, scenarioPreset);
+    void runReplay(replayScenarioId, nextMode, nextUrl);
   };
 
   const handleShareSummary = async () => {
@@ -363,12 +372,19 @@ export function App() {
             activeScenarioId={replayScenarioId}
             replayPlan={replayPlan}
             loading={loadingReplay}
+            error={replayError}
+            isLiveMode={dataMode === 'live'}
             selectedDeparture={replayDeparture}
             selectedRouteId={replayRouteId}
             selectedSegmentId={replaySegmentId}
             onSelectScenario={(id) => {
               setReplayScenarioId(id);
               void runReplay(id, dataMode, apiBaseUrl);
+            }}
+            onRetry={() => void runReplay(replayScenarioId, dataMode, apiBaseUrl)}
+            onSwitchToMock={() => {
+              setDataMode('mock');
+              void runReplay(replayScenarioId, 'mock', apiBaseUrl);
             }}
             onSelectDeparture={(dep) => {
               setReplayDeparture(dep);

@@ -307,8 +307,9 @@ export function buildPlanResponse(
   }
 
   const forecastLeadHours = options?.isHistoricalReplay ? 3 : 4;
+  const replayDate = options?.replayPreset?.scenarioDate ?? '2025-12-29';
   const dataAsOf = options?.isHistoricalReplay
-    ? '2025-12-28T03:00:00+05:30'
+    ? `${replayDate}T04:00:00+05:30`
     : '2026-12-17T12:30:00+05:30';
 
   const recommendation =
@@ -381,8 +382,8 @@ export function buildReplayResponse(scenarioId: string): PlanResponse {
   const replayRequest: PlanRequest = {
     ...DEFAULT_PLAN_REQUEST,
     departureWindow: {
-      startIso: '2025-12-28T05:00:00+05:30',
-      endIso: '2025-12-28T08:00:00+05:30',
+      startIso: `${preset.scenarioDate}T05:00:00+05:30`,
+      endIso: `${preset.scenarioDate}T08:00:00+05:30`,
       stepMinutes: 30,
     },
     preferences: {

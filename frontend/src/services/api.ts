@@ -7,7 +7,7 @@ import type {
   ValidationReport,
 } from '../types/fogwindow';
 import { buildPlanResponse, buildReplayResponse } from '../mocks/mockGenerator';
-import { MOCK_VALIDATION_REPORT } from '../mocks/corridorData';
+import validationReport from '../mocks/validationReport.json';
 import { classifyVisibility, computeRouteMetrics, evaluatePostponeAdvice } from '../utils/fogClassifier';
 
 export class ApiError extends Error {
@@ -317,5 +317,5 @@ export async function fetchReplayScenario(params: {
 }
 
 export function getValidationReport(): ValidationReport {
-  return MOCK_VALIDATION_REPORT;
+  return validationReport as ValidationReport;
 }
