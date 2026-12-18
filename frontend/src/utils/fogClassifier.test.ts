@@ -4,7 +4,12 @@ import {
   computeRouteMetrics,
   evaluatePostponeAdvice,
 } from './fogClassifier';
-import { buildPlanResponse, DEFAULT_PLAN_REQUEST } from '../mocks/mockGenerator';
+import {
+  buildPlanResponse,
+  createDefaultPlanRequest,
+  DEFAULT_PLAN_REQUEST,
+  getIstDateString,
+} from '../mocks/mockGenerator';
 
 describe('FogWindow deterministic heuristic & contract tests', () => {
   it('classifies visibility bands according to Section 3 thresholds', () => {
@@ -84,5 +89,13 @@ describe('FogWindow deterministic heuristic & contract tests', () => {
     expect(plan.results.length).toBeGreaterThanOrEqual(3);
     expect(plan.advice).toBe('postpone_or_reassess');
     expect(plan.recommendation.departure).toBeNull();
+  });
+
+  it('computes default trip date dynamically in IST within backend forecast bounds', () => {
+    const dec19MorningUtc = Date.parse('2026-12-19T00:00:00Z'); // 05:30 IST on 19 Dec
+    expect(getIstDateString(1, dec19MorningUtc)).toBe('2026-12-20');
+    const req = createDefaultPlanRequest(dec19MorningUtc);
+    expect(req.departureWindow.startIso).toBe('2026-12-20T05:00:00+05:30');
+    expect(req.departureWindow.endIso).toBe('2026-12-20T08:00:00+05:30');
   });
 });

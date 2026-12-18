@@ -29,6 +29,16 @@ function parseIsoMs(iso: string): number {
 }
 
 /**
+ * Returns a YYYY-MM-DD date string in IST (+05:30) offset by `daysOffset` days from `nowMs`.
+ */
+export function getIstDateString(daysOffset = 0, nowMs = Date.now()): string {
+  const istMs = nowMs + 5.5 * 3600 * 1000 + daysOffset * 24 * 3600 * 1000;
+  const d = new Date(istMs);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+/**
  * Formats an epoch ms timestamp as an explicit +05:30 IST ISO-8601 string.
  */
 function toIstIso(epochMs: number): string {
@@ -310,7 +320,7 @@ export function buildPlanResponse(
   const replayDate = options?.replayPreset?.scenarioDate ?? '2025-12-29';
   const dataAsOf = options?.isHistoricalReplay
     ? `${replayDate}T04:00:00+05:30`
-    : '2026-12-17T12:30:00+05:30';
+    : toIstIso(Date.now());
 
   const recommendation =
     advice === 'postpone_or_reassess'
@@ -353,22 +363,29 @@ export function buildPlanResponse(
   };
 }
 
-export const DEFAULT_PLAN_REQUEST: PlanRequest = {
-  origin: CORRIDOR_LOCATIONS.origins[0],
-  destination: CORRIDOR_LOCATIONS.destinations[0],
-  departureWindow: {
-    startIso: '2026-12-18T05:00:00+05:30',
-    endIso: '2026-12-18T08:00:00+05:30',
-    stepMinutes: 30,
-  },
-  mode: 'cab',
-  preferences: {
-    maxExposureMinutes: 45,
-    minCoveragePct: 75,
-    alphaSlowdown: 0.4,
-    includeMinorRoadPenalty: true,
-  },
-};
+export function createDefaultPlanRequest(nowMs = Date.now()): PlanRequest {
+  // Default to tomorrow morning in IST so early-morning 05:00-08:00 windows are always
+  // in the future (never >24h in the past) and inside the 7-day forecast horizon.
+  const defaultDate = getIstDateString(1, nowMs);
+  return {
+    origin: CORRIDOR_LOCATIONS.origins[0],
+    destination: CORRIDOR_LOCATIONS.destinations[0],
+    departureWindow: {
+      startIso: `${defaultDate}T05:00:00+05:30`,
+      endIso: `${defaultDate}T08:00:00+05:30`,
+      stepMinutes: 30,
+    },
+    mode: 'cab',
+    preferences: {
+      maxExposureMinutes: 45,
+      minCoveragePct: 75,
+      alphaSlowdown: 0.4,
+      includeMinorRoadPenalty: true,
+    },
+  };
+}
+
+export const DEFAULT_PLAN_REQUEST: PlanRequest = createDefaultPlanRequest();
 
 export const CANONICAL_MOCK_RESPONSE: PlanResponse = buildPlanResponse(DEFAULT_PLAN_REQUEST, {
   scenarioType: 'optimal_later',

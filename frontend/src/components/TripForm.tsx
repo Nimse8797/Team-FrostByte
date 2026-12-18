@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CalendarClock,
   Car,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { PlanRequest, TravelMode } from '../types/fogwindow';
 import { CORRIDOR_LOCATIONS } from '../mocks/corridorData';
+import { getIstDateString } from '../mocks/mockGenerator';
 
 interface TripFormProps {
   request: PlanRequest;
@@ -38,13 +39,22 @@ export const TripForm: React.FC<TripFormProps> = ({
   const [destIdx, setDestIdx] = useState(0);
   const [mode, setMode] = useState<TravelMode>(request.mode);
 
-  const initialDate = request.departureWindow.startIso.slice(0, 10) || '2026-12-18';
+  const initialDate = request.departureWindow.startIso.slice(0, 10) || getIstDateString(1);
   const initialStart = request.departureWindow.startIso.slice(11, 16) || '05:00';
   const initialEnd = request.departureWindow.endIso.slice(11, 16) || '08:00';
 
   const [tripDate, setTripDate] = useState(initialDate);
   const [startTime, setStartTime] = useState(initialStart);
   const [endTime, setEndTime] = useState(initialEnd);
+
+  useEffect(() => {
+    setTripDate(request.departureWindow.startIso.slice(0, 10) || getIstDateString(1));
+    setStartTime(request.departureWindow.startIso.slice(11, 16) || '05:00');
+    setEndTime(request.departureWindow.endIso.slice(11, 16) || '08:00');
+  }, [request.departureWindow.startIso, request.departureWindow.endIso]);
+
+  const minDate = getIstDateString(0);
+  const maxDate = getIstDateString(6);
   const [stepMinutes, setStepMinutes] = useState<number>(request.departureWindow.stepMinutes);
 
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -181,6 +191,8 @@ export const TripForm: React.FC<TripFormProps> = ({
             <input
               id="trip-date"
               type="date"
+              min={minDate}
+              max={maxDate}
               value={tripDate}
               onChange={(e) => setTripDate(e.target.value)}
               className="mt-0.5 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-teal-500 focus:bg-white"

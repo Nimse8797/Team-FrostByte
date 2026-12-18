@@ -7,7 +7,7 @@ import type {
   PlanResponse,
   SimulatedState,
 } from './types/fogwindow';
-import { DEFAULT_PLAN_REQUEST } from './mocks/mockGenerator';
+import { createDefaultPlanRequest } from './mocks/mockGenerator';
 import { REPLAY_PRESETS } from './mocks/corridorData';
 import {
   ApiError,
@@ -44,7 +44,7 @@ export function App() {
   const [apiModalOpen, setApiModalOpen] = useState(false);
 
   // Planner state
-  const [planRequest, setPlanRequest] = useState<PlanRequest>(DEFAULT_PLAN_REQUEST);
+  const [planRequest, setPlanRequest] = useState<PlanRequest>(() => createDefaultPlanRequest());
   const [scenarioPreset, setScenarioPreset] = useState<
     'optimal_later' | 'severe_postpone' | 'partial_coverage'
   >('optimal_later');
@@ -292,10 +292,11 @@ export function App() {
                     'No route alternatives returned for this corridor.'
                   }
                   onReset={() => {
+                    const freshRequest = createDefaultPlanRequest();
                     setSimulatedState('normal');
-                    setPlanRequest(DEFAULT_PLAN_REQUEST);
+                    setPlanRequest(freshRequest);
                     void runPlanner(
-                      DEFAULT_PLAN_REQUEST,
+                      freshRequest,
                       dataMode,
                       apiBaseUrl,
                       'normal',
