@@ -79,7 +79,7 @@ Resources:
             - Effect: Allow
               Action:
                 - geo-routes:CalculateRoutes
-              Resource: '*'
+              Resource: !Sub 'arn:${AWS::Partition}:geo-routes:${AWS::Region}::provider/default'
       Events:
         Health:
           Type: HttpApi
