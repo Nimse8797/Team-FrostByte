@@ -54,5 +54,5 @@ Fog-free observed days are not included. The 4 Jan 2026 date originally planned 
 
 ## Data attribution
 
-- Weather forecasts: Open-Meteo.com (check open-meteo.com/en/license for the exact attribution wording).
+- Weather data by Open-Meteo.com (https://open-meteo.com), licensed CC BY 4.0. Visibility values were classified into fog levels by this project (modified).
 - Observations: METAR via the Iowa Environmental Mesonet, Iowa State University.
