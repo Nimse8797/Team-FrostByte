@@ -380,7 +380,7 @@ export function createDefaultPlanRequest(nowMs = Date.now()): PlanRequest {
       maxExposureMinutes: 45,
       minCoveragePct: 75,
       alphaSlowdown: 0.4,
-      includeMinorRoadPenalty: true,
+      includeMinorRoadPenalty: false,
     },
   };
 }

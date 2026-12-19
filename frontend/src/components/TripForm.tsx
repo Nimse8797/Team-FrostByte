@@ -8,13 +8,14 @@ import {
   Navigation,
   SlidersHorizontal,
 } from 'lucide-react';
-import type { PlanRequest, TravelMode } from '../types/fogwindow';
+import type { DataSourceMode, PlanRequest, TravelMode } from '../types/fogwindow';
 import { CORRIDOR_LOCATIONS } from '../mocks/corridorData';
 import { getIstDateString } from '../mocks/mockGenerator';
 
 interface TripFormProps {
   request: PlanRequest;
   loading: boolean;
+  dataMode: DataSourceMode;
   activeScenarioPreset: 'optimal_later' | 'severe_postpone' | 'partial_coverage';
   onSubmit: (
     nextRequest: PlanRequest,
@@ -33,6 +34,7 @@ const TRAVEL_MODES: { id: TravelMode; label: string }[] = [
 export const TripForm: React.FC<TripFormProps> = ({
   request,
   loading,
+  dataMode,
   activeScenarioPreset,
   onSubmit,
   onSelectScenarioPreset,
@@ -234,32 +236,34 @@ export const TripForm: React.FC<TripFormProps> = ({
         </div>
       </div>
 
-      {/* Mock Scenario Profile */}
-      <div className="rounded-xl border border-[#DFE3E1] bg-white p-2.5">
-        <span className="mb-1.5 block text-[11px] font-medium text-[#56615F]">
-          Demo weather profile
-        </span>
-        <div className="grid grid-cols-3 gap-1">
-          {[
-            { id: 'optimal_later' as const, label: 'Clearing' },
-            { id: 'severe_postpone' as const, label: 'Postpone' },
-            { id: 'partial_coverage' as const, label: 'Sparse' },
-          ].map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => onSelectScenarioPreset(preset.id)}
-              className={`rounded-lg px-1.5 py-1 text-[11px] font-medium transition ${
-                activeScenarioPreset === preset.id
-                  ? 'bg-[#293230] text-white'
-                  : 'bg-[#F6F8F7] text-[#434846] ring-1 ring-[#C3C7C5]/70 hover:bg-[#E9ECEB]'
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
+      {/* Mock Scenario Profile (hidden in Live mode) */}
+      {dataMode === 'mock' && (
+        <div className="rounded-xl border border-[#DFE3E1] bg-white p-2.5">
+          <span className="mb-1.5 block text-[11px] font-medium text-[#56615F]">
+            Demo weather profile
+          </span>
+          <div className="grid grid-cols-3 gap-1">
+            {[
+              { id: 'optimal_later' as const, label: 'Clearing' },
+              { id: 'severe_postpone' as const, label: 'Postpone' },
+              { id: 'partial_coverage' as const, label: 'Sparse' },
+            ].map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onSelectScenarioPreset(preset.id)}
+                className={`rounded-lg px-1.5 py-1 text-[11px] font-medium transition ${
+                  activeScenarioPreset === preset.id
+                    ? 'bg-[#293230] text-white'
+                    : 'bg-[#F6F8F7] text-[#434846] ring-1 ring-[#C3C7C5]/70 hover:bg-[#E9ECEB]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Collapsible Thresholds */}
       <div>
@@ -326,7 +330,7 @@ export const TripForm: React.FC<TripFormProps> = ({
             </div>
 
             <label className="flex cursor-pointer items-center justify-between gap-2 pt-0.5">
-              <span className="text-[#434846]">Minor-road penalty</span>
+              <span className="text-[#434846]">Minor-road penalty (assumed)</span>
               <input
                 type="checkbox"
                 checked={includeMinorRoadPenalty}

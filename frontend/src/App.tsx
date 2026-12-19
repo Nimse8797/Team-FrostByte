@@ -15,6 +15,7 @@ import {
   fetchReplayScenario,
   fetchTripPlan,
   getDefaultApiBaseUrl,
+  getDefaultDataMode,
   getValidationReport,
 } from './services/api';
 import { formatIstTime } from './utils/fogClassifier';
@@ -39,7 +40,7 @@ import {
 
 export function App() {
   const [activeView, setActiveView] = useState<AppView>('planner');
-  const [dataMode, setDataMode] = useState<DataSourceMode>('mock');
+  const [dataMode, setDataMode] = useState<DataSourceMode>(getDefaultDataMode);
   const [apiBaseUrl, setApiBaseUrl] = useState<string>(getDefaultApiBaseUrl);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [simulatedState, setSimulatedState] = useState<SimulatedState>('normal');

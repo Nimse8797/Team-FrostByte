@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkHealth, fetchReplayScenario, fetchTripPlan } from './api';
+import {
+  checkHealth,
+  fetchReplayScenario,
+  fetchTripPlan,
+  getDefaultDataMode,
+} from './api';
 import { DEFAULT_PLAN_REQUEST } from '../mocks/mockGenerator';
 
 function mockHangingFetch() {
@@ -100,5 +105,29 @@ describe('live API timeouts', () => {
     await expect(
       fetchReplayScenario({ scenarioId: 'test', mode: 'live', apiBaseUrl: '' })
     ).rejects.toMatchObject({ code: 'MISSING_API_URL' });
+  });
+});
+
+describe('getDefaultDataMode', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('defaults to live when VITE_API_BASE_URL is set', () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.example/Prod');
+    vi.stubEnv('VITE_DEFAULT_DATA_MODE', '');
+    expect(getDefaultDataMode()).toBe('live');
+  });
+
+  it('defaults to mock when VITE_API_BASE_URL is empty', () => {
+    vi.stubEnv('VITE_API_BASE_URL', '');
+    vi.stubEnv('VITE_DEFAULT_DATA_MODE', '');
+    expect(getDefaultDataMode()).toBe('mock');
+  });
+
+  it('respects explicit VITE_DEFAULT_DATA_MODE override', () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.example/Prod');
+    vi.stubEnv('VITE_DEFAULT_DATA_MODE', 'mock');
+    expect(getDefaultDataMode()).toBe('mock');
   });
 });

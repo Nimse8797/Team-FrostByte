@@ -37,6 +37,14 @@ export function getDefaultApiBaseUrl(): string {
   return (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '';
 }
 
+export function getDefaultDataMode(): DataSourceMode {
+  const explicit = (import.meta.env.VITE_DEFAULT_DATA_MODE as string | undefined)
+    ?.trim()
+    .toLowerCase();
+  if (explicit === 'live' || explicit === 'mock') return explicit;
+  return getDefaultApiBaseUrl() ? 'live' : 'mock';
+}
+
 export function validatePlanRequest(req: PlanRequest): string | null {
   const { origin, destination, departureWindow, preferences } = req;
   if (

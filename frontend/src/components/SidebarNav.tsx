@@ -244,6 +244,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             <TripForm
               request={request}
               loading={loadingPlan}
+              dataMode={dataMode}
               activeScenarioPreset={activeScenarioPreset}
               onSelectScenarioPreset={onSelectScenarioPreset}
               onSubmit={onSubmitPlan}

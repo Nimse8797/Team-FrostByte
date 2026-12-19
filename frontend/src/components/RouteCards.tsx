@@ -169,7 +169,7 @@ export const RouteCards: React.FC<RouteCardsProps> = ({
                   </span>
                   {route.minorRoadPenaltyMin ? (
                     <span className="flex items-center gap-0.5 text-[#854D0E]">
-                      <AlertCircle className="h-3 w-3" />+{route.minorRoadPenaltyMin}m road penalty
+                      <AlertCircle className="h-3 w-3" />+{route.minorRoadPenaltyMin}m assumed road penalty
                     </span>
                   ) : null}
                 </div>
