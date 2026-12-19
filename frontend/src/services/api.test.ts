@@ -3,6 +3,7 @@ import {
   checkHealth,
   fetchReplayScenario,
   fetchTripPlan,
+  fetchVoiceSummary,
   getDefaultDataMode,
 } from './api';
 import { DEFAULT_PLAN_REQUEST } from '../mocks/mockGenerator';
@@ -105,6 +106,19 @@ describe('live API timeouts', () => {
     await expect(
       fetchReplayScenario({ scenarioId: 'test', mode: 'live', apiBaseUrl: '' })
     ).rejects.toMatchObject({ code: 'MISSING_API_URL' });
+  });
+
+  it('reports a missing live URL consistently for voice', async () => {
+    await expect(
+      fetchVoiceSummary({ text: 'नमस्ते', mode: 'live', apiBaseUrl: '' })
+    ).rejects.toMatchObject({ code: 'MISSING_API_URL' });
+  });
+
+  it('returns text-only marker in mock mode for voice without calling network', async () => {
+    const res = await fetchVoiceSummary({ text: 'नमस्ते', mode: 'mock', apiBaseUrl: '' });
+    expect(res.provider).toBe('mock-text-only');
+    expect(res.audioBase64).toBe('');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

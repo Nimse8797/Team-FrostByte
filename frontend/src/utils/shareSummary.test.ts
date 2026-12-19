@@ -4,6 +4,7 @@ import { buildPlanResponse, DEFAULT_PLAN_REQUEST } from '../mocks/mockGenerator'
 import { validatePlanRequest } from '../services/api';
 import { isWithinCorridorBounds } from '../services/geocoding';
 import { buildTripSummaryText, buildWhatsAppShareUrl } from './shareSummary';
+import { base64ToAudioBlob, buildHindiTripSummary } from './voiceSummary';
 
 describe('shareSummary & WhatsApp integration', () => {
   it('builds a clean summary without using the word "safe"', () => {
@@ -71,5 +72,31 @@ describe('flexible corridor places & dynamic mock routes', () => {
       destination: { label: 'Mumbai', lat: 19.076, lng: 72.8777 },
     });
     expect(boundsErr).toContain('supported North India corridor');
+  });
+});
+
+describe('Hindi Polly voice summary', () => {
+  it('builds a concise Hindi summary without claiming any route is safe', () => {
+    const plan = buildPlanResponse(DEFAULT_PLAN_REQUEST, { scenarioType: 'optimal_later' });
+    const hindi = buildHindiTripSummary(plan, {
+      originLabel: 'New Delhi',
+      destinationLabel: 'Agra',
+    });
+    expect(hindi.length).toBeLessThanOrEqual(450);
+    expect(hindi).toContain('New Delhi');
+    expect(hindi).toContain('Agra');
+    expect(hindi).toContain('मौसम की स्थिति बदल सकती है');
+    expect(hindi).not.toContain('सुरक्षित');
+    expect(hindi.toLowerCase()).not.toContain('safe');
+
+    const postponePlan = buildPlanResponse(DEFAULT_PLAN_REQUEST, { scenarioType: 'severe_postpone' });
+    const postponeHindi = buildHindiTripSummary(postponePlan);
+    expect(postponeHindi).toContain('स्थगित');
+  });
+
+  it('decodes base64 audio bytes into an audio/mpeg Blob', async () => {
+    const blob = base64ToAudioBlob(btoa('ID3-test'), 'audio/mpeg');
+    expect(blob.type).toBe('audio/mpeg');
+    expect(blob.size).toBe(8);
   });
 });
