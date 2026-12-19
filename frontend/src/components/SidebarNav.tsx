@@ -4,9 +4,10 @@ import {
   Check,
   ChevronLeft,
   Compass,
+  Copy,
   History,
+  MessageCircle,
   Settings2,
-  Share2,
   Trees,
   X,
 } from 'lucide-react';
@@ -45,6 +46,7 @@ interface SidebarNavProps {
   simulatedState: SimulatedState;
   onOpenApiModal: () => void;
   onShareSummary: () => void;
+  onShareWhatsApp: () => void;
   shareCopied: boolean;
 }
 
@@ -69,6 +71,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   simulatedState,
   onOpenApiModal,
   onShareSummary,
+  onShareWhatsApp,
   shareCopied,
 }) => {
   const navItems: { id: AppView; label: string; hint: string; icon: React.ReactNode; badge?: string }[] = [
@@ -108,7 +111,7 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
               <span className="font-display block text-base font-semibold tracking-tight text-[#161D1C]">
                 FogWindow
               </span>
-              <p className="text-xs text-[#56615F]">Winter SafeRoute · Delhi–Agra</p>
+              <p className="text-xs text-[#56615F]">Winter SafeRoute · North India</p>
             </div>
           )}
         </div>
@@ -276,23 +279,36 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
       {/* Bottom Actions */}
       <div className="space-y-2 border-t border-[#DFE3E1] p-3.5">
         {!collapsed && (
-          <button
-            type="button"
-            onClick={onShareSummary}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#C3C7C5] bg-white px-3 py-2 text-xs font-medium text-[#161D1C] transition hover:bg-[#E9ECEB]"
-          >
-            {shareCopied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#1E4D3B]" />
-                <span className="text-[#1E4D3B]">Summary copied</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5 text-[#56615F]" />
-                <span>Share trip summary</span>
-              </>
-            )}
-          </button>
+          <div className="grid grid-cols-5 gap-1.5">
+            <button
+              type="button"
+              onClick={onShareWhatsApp}
+              title="Share trip summary via WhatsApp"
+              className="col-span-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#1E4D3B] px-2.5 py-2 text-xs font-medium text-white transition hover:bg-[#163A2C]"
+            >
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+              <span>WhatsApp</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onShareSummary}
+              title="Copy trip summary text"
+              className="col-span-2 flex items-center justify-center gap-1.5 rounded-lg border border-[#C3C7C5] bg-white px-2.5 py-2 text-xs font-medium text-[#161D1C] transition hover:bg-[#E9ECEB]"
+            >
+              {shareCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1E4D3B]" />
+                  <span className="text-[#1E4D3B]">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 shrink-0 text-[#56615F]" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
         )}
 
         <button

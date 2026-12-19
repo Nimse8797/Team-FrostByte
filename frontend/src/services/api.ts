@@ -8,6 +8,8 @@ import type {
 } from '../types/fogwindow';
 import { buildPlanResponse, buildReplayResponse } from '../mocks/mockGenerator';
 import validationReport from '../mocks/validationReport.json';
+import { CORRIDOR_BOUNDS } from '../mocks/corridorData';
+import { isWithinCorridorBounds } from './geocoding';
 import { classifyVisibility, computeRouteMetrics, evaluatePostponeAdvice } from '../utils/fogClassifier';
 
 export class ApiError extends Error {
@@ -66,6 +68,15 @@ export function validatePlanRequest(req: PlanRequest): string | null {
     destination.lng > 180
   ) {
     return 'Destination coordinates are invalid.';
+  }
+  if (
+    Math.abs(origin.lat - destination.lat) < 0.002 &&
+    Math.abs(origin.lng - destination.lng) < 0.002
+  ) {
+    return 'Origin and destination must be different locations.';
+  }
+  if (!isWithinCorridorBounds(origin.lat, origin.lng) || !isWithinCorridorBounds(destination.lat, destination.lng)) {
+    return `Selected points must lie within the supported North India corridor (${CORRIDOR_BOUNDS.latMin}–${CORRIDOR_BOUNDS.latMax}°N, ${CORRIDOR_BOUNDS.lngMin}–${CORRIDOR_BOUNDS.lngMax}°E).`;
   }
   const startMs = Date.parse(departureWindow.startIso);
   const endMs = Date.parse(departureWindow.endIso);

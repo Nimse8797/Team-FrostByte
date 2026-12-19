@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowUpDown,
   CalendarClock,
   Car,
   ChevronDown,
   ChevronUp,
-  MapPin,
-  Navigation,
   SlidersHorizontal,
 } from 'lucide-react';
-import type { DataSourceMode, PlanRequest, TravelMode } from '../types/fogwindow';
-import { CORRIDOR_LOCATIONS } from '../mocks/corridorData';
+import type { DataSourceMode, GeoPoint, PlanRequest, TravelMode } from '../types/fogwindow';
 import { getIstDateString } from '../mocks/mockGenerator';
+import { LocationPicker } from './LocationPicker';
 
 interface TripFormProps {
   request: PlanRequest;
@@ -39,8 +38,8 @@ export const TripForm: React.FC<TripFormProps> = ({
   onSubmit,
   onSelectScenarioPreset,
 }) => {
-  const [originIdx, setOriginIdx] = useState(0);
-  const [destIdx, setDestIdx] = useState(0);
+  const [origin, setOrigin] = useState<GeoPoint>(request.origin);
+  const [destination, setDestination] = useState<GeoPoint>(request.destination);
   const [mode, setMode] = useState<TravelMode>(request.mode);
 
   const initialDate = request.departureWindow.startIso.slice(0, 10) || getIstDateString(1);
@@ -50,6 +49,11 @@ export const TripForm: React.FC<TripFormProps> = ({
   const [tripDate, setTripDate] = useState(initialDate);
   const [startTime, setStartTime] = useState(initialStart);
   const [endTime, setEndTime] = useState(initialEnd);
+
+  useEffect(() => {
+    setOrigin(request.origin);
+    setDestination(request.destination);
+  }, [request.origin, request.destination]);
 
   useEffect(() => {
     setTripDate(request.departureWindow.startIso.slice(0, 10) || getIstDateString(1));
@@ -71,11 +75,21 @@ export const TripForm: React.FC<TripFormProps> = ({
     request.preferences.includeMinorRoadPenalty
   );
 
+  const sameLocation =
+    Math.abs(origin.lat - destination.lat) < 0.002 &&
+    Math.abs(origin.lng - destination.lng) < 0.002;
+
+  const handleSwapLocations = () => {
+    setOrigin(destination);
+    setDestination(origin);
+  };
+
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (sameLocation) return;
     const nextRequest: PlanRequest = {
-      origin: CORRIDOR_LOCATIONS.origins[originIdx] ?? request.origin,
-      destination: CORRIDOR_LOCATIONS.destinations[destIdx] ?? request.destination,
+      origin,
+      destination,
       departureWindow: {
         startIso: `${tripDate}T${startTime}:00+05:30`,
         endIso: `${tripDate}T${endTime}:00+05:30`,
@@ -100,50 +114,40 @@ export const TripForm: React.FC<TripFormProps> = ({
       </div>
 
       {/* Origin & Destination */}
-      <div className="space-y-2.5 rounded-xl border border-[#DFE3E1] bg-white p-3">
-        <div>
-          <label
-            htmlFor="origin-select"
-            className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#434846]"
+      <div className="space-y-2 rounded-xl border border-[#DFE3E1] bg-white p-3">
+        <LocationPicker
+          id="origin-select"
+          label="Origin"
+          variant="origin"
+          value={origin}
+          onChange={setOrigin}
+        />
+
+        <div className="flex items-center justify-end">
+          <button
+            type="button"
+            onClick={handleSwapLocations}
+            title="Swap origin and destination"
+            className="inline-flex items-center gap-1 rounded-md border border-[#DFE3E1] bg-[#F6F8F7] px-2 py-0.5 text-[10px] font-medium text-[#56615F] transition hover:bg-[#E9ECEB] hover:text-[#161D1C]"
           >
-            <MapPin className="h-3 w-3 text-[#293230]" />
-            Origin
-          </label>
-          <select
-            id="origin-select"
-            value={originIdx}
-            onChange={(e) => setOriginIdx(Number(e.target.value))}
-            className="w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2.5 py-1.5 text-xs font-medium text-[#161D1C] outline-none transition focus:border-[#293230] focus:bg-white"
-          >
-            {CORRIDOR_LOCATIONS.origins.map((loc, idx) => (
-              <option key={loc.label} value={idx}>
-                {loc.label}
-              </option>
-            ))}
-          </select>
+            <ArrowUpDown className="h-3 w-3" />
+            Swap
+          </button>
         </div>
 
-        <div>
-          <label
-            htmlFor="dest-select"
-            className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#434846]"
-          >
-            <Navigation className="h-3 w-3 text-[#8A1B1E]" />
-            Destination
-          </label>
-          <select
-            id="dest-select"
-            value={destIdx}
-            onChange={(e) => setDestIdx(Number(e.target.value))}
-            className="w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2.5 py-1.5 text-xs font-medium text-[#161D1C] outline-none transition focus:border-[#293230] focus:bg-white"
-          >
-            {CORRIDOR_LOCATIONS.destinations.map((loc, idx) => (
-              <option key={loc.label} value={idx}>
-                {loc.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <LocationPicker
+          id="dest-select"
+          label="Destination"
+          variant="destination"
+          value={destination}
+          onChange={setDestination}
+        />
+
+        {sameLocation && (
+          <p className="text-[11px] text-[#8A1B1E]">
+            Origin and destination must be different locations.
+          </p>
+        )}
       </div>
 
       {/* Vehicle Mode */}
@@ -344,7 +348,7 @@ export const TripForm: React.FC<TripFormProps> = ({
 
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading || sameLocation}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#293230] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#3F4946] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? (

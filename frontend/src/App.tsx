@@ -18,7 +18,7 @@ import {
   getDefaultDataMode,
   getValidationReport,
 } from './services/api';
-import { formatIstTime } from './utils/fogClassifier';
+import { buildTripSummaryText, buildWhatsAppShareUrl } from './utils/shareSummary';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { SidebarNav } from './components/SidebarNav';
 import { SegmentInspector } from './components/SegmentInspector';
@@ -223,13 +223,7 @@ export function App() {
   const handleShareSummary = async () => {
     const activePlan = activeView === 'replay' ? replayPlan : planResponse;
     if (!activePlan) return;
-    const prefix = activePlan.isHistoricalReplay ? '[HISTORICAL REPLAY / DEMO DATA] ' : '';
-    const summaryText =
-      activePlan.advice === 'postpone_or_reassess'
-        ? `${prefix}FogWindow Advisory (${planRequest.origin.label} → ${planRequest.destination.label}): Postpone or reassess later. Reason: ${activePlan.recommendation.reason}. Confidence: ${activePlan.quality.confidence} (${activePlan.quality.weatherCoveragePct}% coverage). Conditions may change.`
-        : `${prefix}FogWindow Summary (${planRequest.origin.label} → ${planRequest.destination.label}): Recommended departure ${formatIstTime(
-            activePlan.recommendation.departure
-          )} via ${activePlan.recommendation.routeName}. ${activePlan.recommendation.reason}. Forecast conditions may change (not a guaranteed ETA).`;
+    const summaryText = buildTripSummaryText(activePlan, planRequest);
 
     try {
       await navigator.clipboard.writeText(summaryText);
@@ -238,6 +232,13 @@ export function App() {
     } catch {
       setShareCopied(false);
     }
+  };
+
+  const handleShareWhatsApp = () => {
+    const activePlan = activeView === 'replay' ? replayPlan : planResponse;
+    if (!activePlan) return;
+    const summaryText = buildTripSummaryText(activePlan, planRequest);
+    window.open(buildWhatsAppShareUrl(summaryText), '_blank', 'noopener,noreferrer');
   };
 
   const activeDepResult =
@@ -295,6 +296,7 @@ export function App() {
         simulatedState={simulatedState}
         onOpenApiModal={() => setApiModalOpen(true)}
         onShareSummary={() => void handleShareSummary()}
+        onShareWhatsApp={handleShareWhatsApp}
         shareCopied={shareCopied}
       />
 
@@ -363,6 +365,7 @@ export function App() {
                       triggerZoom('overview');
                     }}
                     onOpenReplay={() => setActiveView('replay')}
+                    onShareWhatsApp={handleShareWhatsApp}
                   />
 
                   <RouteMap

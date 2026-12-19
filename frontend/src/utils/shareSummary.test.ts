@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { CORRIDOR_PLACES } from '../mocks/corridorData';
+import { buildPlanResponse, DEFAULT_PLAN_REQUEST } from '../mocks/mockGenerator';
+import { validatePlanRequest } from '../services/api';
+import { isWithinCorridorBounds } from '../services/geocoding';
+import { buildTripSummaryText, buildWhatsAppShareUrl } from './shareSummary';
+
+describe('shareSummary & WhatsApp integration', () => {
+  it('builds a clean summary without using the word "safe"', () => {
+    const plan = buildPlanResponse(DEFAULT_PLAN_REQUEST, { scenarioType: 'optimal_later' });
+    const text = buildTripSummaryText(plan, DEFAULT_PLAN_REQUEST);
+
+    expect(text).toContain('*FogWindow Trip Summary*');
+    expect(text).toContain('New Delhi -> Agra');
+    expect(text).toContain('Suggested departure:');
+    expect(text).toContain('not a guaranteed ETA');
+    expect(text.toLowerCase()).not.toContain('safe');
+
+    const waUrl = buildWhatsAppShareUrl(text);
+    expect(waUrl.startsWith('https://wa.me/?text=')).toBe(true);
+    expect(decodeURIComponent(waUrl.split('?text=')[1])).toBe(text);
+  });
+
+  it('includes historical replay disclaimer when sharing a replay scenario', () => {
+    const plan = buildPlanResponse(DEFAULT_PLAN_REQUEST, {
+      scenarioType: 'severe_postpone',
+      isHistoricalReplay: true,
+    });
+    const text = buildTripSummaryText(plan, DEFAULT_PLAN_REQUEST);
+    expect(text).toContain('[HISTORICAL REPLAY · DEMO DATA]');
+    expect(text).toContain('Postpone or reassess later');
+  });
+});
+
+describe('flexible corridor places & dynamic mock routes', () => {
+  it('ensures every curated corridor hub falls inside backend validation bounds', () => {
+    expect(CORRIDOR_PLACES.length).toBeGreaterThanOrEqual(20);
+    for (const place of CORRIDOR_PLACES) {
+      expect(isWithinCorridorBounds(place.lat, place.lng)).toBe(true);
+    }
+  });
+
+  it('generates dynamic corridor routes for arbitrary origin/destination pairs in mock mode', () => {
+    const meerut = CORRIDOR_PLACES.find((p) => p.label.includes('Meerut'))!;
+    const aligarh = CORRIDOR_PLACES.find((p) => p.label.includes('Aligarh'))!;
+    const customReq = {
+      ...DEFAULT_PLAN_REQUEST,
+      origin: meerut,
+      destination: aligarh,
+    };
+
+    const plan = buildPlanResponse(customReq);
+    expect(plan.results.length).toBeGreaterThanOrEqual(3);
+    const firstRoute = plan.results[0].routes[0];
+    expect(firstRoute.routeName).toContain('Meerut');
+    expect(firstRoute.routeName).toContain('Aligarh');
+    expect(firstRoute.segments[0].coordinates[0]).toEqual([meerut.lat, meerut.lng]);
+    const lastSeg = firstRoute.segments[firstRoute.segments.length - 1];
+    expect(lastSeg.coordinates[1]).toEqual([aligarh.lat, aligarh.lng]);
+  });
+
+  it('rejects identical origin and destination or out-of-corridor coordinates', () => {
+    const sameErr = validatePlanRequest({
+      ...DEFAULT_PLAN_REQUEST,
+      destination: DEFAULT_PLAN_REQUEST.origin,
+    });
+    expect(sameErr).toContain('different locations');
+
+    const boundsErr = validatePlanRequest({
+      ...DEFAULT_PLAN_REQUEST,
+      destination: { label: 'Mumbai', lat: 19.076, lng: 72.8777 },
+    });
+    expect(boundsErr).toContain('supported North India corridor');
+  });
+});

@@ -1,6 +1,7 @@
 import type {
   DepartureResult,
   FallbackSignal,
+  GeoPoint,
   PlanRequest,
   PlanResponse,
   RouteOption,
@@ -17,7 +18,117 @@ import {
   DELHI_AGRA_ROUTES,
   REPLAY_PRESETS,
   type ReplayPreset,
+  type RouteTemplate,
 } from './corridorData';
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+function buildDynamicRouteTemplates(origin: GeoPoint, destination: GeoPoint): RouteTemplate[] {
+  const straightKm = Math.max(12, haversineKm(origin, destination));
+  const originShort = origin.label.split('(')[0].trim();
+  const destShort = destination.label.split('(')[0].trim();
+
+  const dLat = destination.lat - origin.lat;
+  const dLng = destination.lng - origin.lng;
+  const norm = Math.hypot(dLat, dLng) || 1;
+  // Perpendicular unit vector in lat/lng space for visually distinct alternate corridors
+  const perpLat = -dLng / norm;
+  const perpLng = dLat / norm;
+
+  const makeRoute = (
+    routeId: string,
+    routeName: string,
+    roadSummary: string,
+    detourFactor: number,
+    avgSpeedKmh: number,
+    bendDeg: number,
+    minorRoadPenaltyMin: number,
+    riverBiasScale: number
+  ): RouteTemplate => {
+    const distanceKm = Math.round(straightKm * detourFactor);
+    const baselineDurationMin = Math.max(20, Math.round((distanceKm / avgSpeedKmh) * 60));
+    const steps = 6;
+    const segKm = Number((distanceKm / steps).toFixed(1));
+    const segMin = Math.max(3, Math.round(baselineDurationMin / steps));
+
+    const waypoints: RouteTemplate['waypoints'] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const curve = Math.sin(Math.PI * t) * bendDeg;
+      const lat = Number((origin.lat + dLat * t + perpLat * curve).toFixed(4));
+      const lng = Number((origin.lng + dLng * t + perpLng * curve).toFixed(4));
+      const name =
+        i === 0
+          ? originShort
+          : i === steps
+          ? destShort
+          : `Corridor Sector ${i} (${Math.round(t * distanceKm)} km)`;
+
+      waypoints.push({
+        name,
+        lat,
+        lng,
+        segmentKm: i === 0 ? 0 : segKm,
+        segmentMin: i === 0 ? 0 : segMin,
+        riverProximityBiasM:
+          i === 0 || i === steps ? 0 : Math.round(Math.sin(Math.PI * t) * riverBiasScale),
+      });
+    }
+
+    return {
+      routeId,
+      routeName,
+      roadSummary,
+      distanceKm,
+      baselineDurationMin,
+      minorRoadPenaltyMin,
+      waypoints,
+    };
+  };
+
+  const arcScale = Math.min(0.14, Math.max(0.03, straightKm / 1400));
+
+  return [
+    makeRoute(
+      'r1',
+      `Primary Highway (${originShort} – ${destShort})`,
+      'Simulated primary corridor alignment (Demo mode)',
+      1.16,
+      58,
+      arcScale,
+      0,
+      -55
+    ),
+    makeRoute(
+      'r2',
+      `Alternate Corridor (${originShort} – ${destShort})`,
+      'Simulated alternate regional highway alignment (Demo mode)',
+      1.26,
+      52,
+      -arcScale * 1.35,
+      8,
+      20
+    ),
+  ];
+}
+
+function selectMockRoutes(origin: GeoPoint, destination: GeoPoint): RouteTemplate[] {
+  const nearDefaultOrigin = haversineKm(origin, CORRIDOR_LOCATIONS.origins[0]) <= 35;
+  const nearDefaultDest = haversineKm(destination, CORRIDOR_LOCATIONS.destinations[0]) <= 22;
+  if (nearDefaultOrigin && nearDefaultDest) {
+    return DELHI_AGRA_ROUTES;
+  }
+  return buildDynamicRouteTemplates(origin, destination);
+}
 
 /**
  * Parses an ISO string like "2026-12-19T05:00:00+05:30" into epoch ms cleanly.
@@ -172,8 +283,10 @@ export function buildPlanResponse(
   let missingSegmentsAcrossPlan = 0;
   let fallbackUsedCount = 0;
 
+  const activeTemplates = selectMockRoutes(request.origin, request.destination);
+
   const results: DepartureResult[] = departuresMs.map((depMs) => {
-    const routes: RouteOption[] = DELHI_AGRA_ROUTES.map((tpl) => {
+    const routes: RouteOption[] = activeTemplates.map((tpl) => {
       let cumulativeMin = 0;
       const segments: RouteSegment[] = [];
 

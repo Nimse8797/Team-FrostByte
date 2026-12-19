@@ -1,17 +1,63 @@
 import type { GeoPoint, ReplayMetadata } from '../types/fogwindow';
 
+export const CORRIDOR_BOUNDS = {
+  latMin: 26.5,
+  latMax: 29.5,
+  lngMin: 76.0,
+  lngMax: 79.0,
+} as const;
+
+export interface CorridorPlace extends GeoPoint {
+  region: 'Delhi NCR' | 'Western UP' | 'Haryana' | 'Rajasthan';
+}
+
+export const CORRIDOR_PLACES: CorridorPlace[] = [
+  // Delhi NCR
+  { label: 'New Delhi (Connaught Place)', lat: 28.6139, lng: 77.209, region: 'Delhi NCR' },
+  { label: 'IGI Airport Terminal 3 (Delhi)', lat: 28.5562, lng: 77.1, region: 'Delhi NCR' },
+  { label: 'Anand Vihar ISBT (Delhi)', lat: 28.6469, lng: 77.316, region: 'Delhi NCR' },
+  { label: 'Noida Sector 18 / Mahamaya', lat: 28.5672, lng: 77.321, region: 'Delhi NCR' },
+  { label: 'Greater Noida (Pari Chowk)', lat: 28.4671, lng: 77.5138, region: 'Delhi NCR' },
+  { label: 'Jewar (Noida Intl Airport)', lat: 28.1325, lng: 77.547, region: 'Delhi NCR' },
+  { label: 'Gurugram (Cyber Hub)', lat: 28.495, lng: 77.0895, region: 'Delhi NCR' },
+  { label: 'Manesar (NH-48)', lat: 28.3512, lng: 76.941, region: 'Haryana' },
+  { label: 'Faridabad (NH-19)', lat: 28.4089, lng: 77.3178, region: 'Delhi NCR' },
+  { label: 'Ghaziabad (NH-9)', lat: 28.6692, lng: 77.4538, region: 'Delhi NCR' },
+
+  // Western UP
+  { label: 'Agra (Taj East / Inner Ring)', lat: 27.1767, lng: 78.0081, region: 'Western UP' },
+  { label: 'Agra (Sikandra / NH-19)', lat: 27.2206, lng: 77.951, region: 'Western UP' },
+  { label: 'Mathura (Vrindavan Exit)', lat: 27.5706, lng: 77.74, region: 'Western UP' },
+  { label: 'Fatehpur Sikri', lat: 27.0945, lng: 77.6679, region: 'Western UP' },
+  { label: 'Aligarh (GT Road / Bypass)', lat: 27.8974, lng: 78.088, region: 'Western UP' },
+  { label: 'Firozabad (NH-19)', lat: 27.1591, lng: 78.3957, region: 'Western UP' },
+  { label: 'Meerut (Delhi–Meerut Expy)', lat: 28.9845, lng: 77.7064, region: 'Western UP' },
+  { label: 'Hapur (NH-9)', lat: 28.7306, lng: 77.7759, region: 'Western UP' },
+  { label: 'Muzaffarnagar (NH-58)', lat: 29.4727, lng: 77.7085, region: 'Western UP' },
+  { label: 'Moradabad (NH-9)', lat: 28.8386, lng: 78.7733, region: 'Western UP' },
+
+  // Haryana & NE Rajasthan
+  { label: 'Palwal (KMP / NH-19)', lat: 28.1487, lng: 77.332, region: 'Haryana' },
+  { label: 'Sonipat (NH-44)', lat: 28.9931, lng: 77.0151, region: 'Haryana' },
+  { label: 'Panipat (NH-44)', lat: 29.3909, lng: 76.9635, region: 'Haryana' },
+  { label: 'Rohtak (NH-9)', lat: 28.8955, lng: 76.6066, region: 'Haryana' },
+  { label: 'Bharatpur (NH-21)', lat: 27.2152, lng: 77.503, region: 'Rajasthan' },
+  { label: 'Alwar', lat: 27.553, lng: 76.6346, region: 'Rajasthan' },
+  { label: 'Neemrana (NH-48)', lat: 27.9889, lng: 76.3883, region: 'Rajasthan' },
+];
+
 export const CORRIDOR_LOCATIONS: {
   origins: GeoPoint[];
   destinations: GeoPoint[];
 } = {
   origins: [
-    { label: 'New Delhi (Connaught Place)', lat: 28.6139, lng: 77.209 },
-    { label: 'Noida Sector 18 / Mahamaya', lat: 28.5672, lng: 77.321 },
-    { label: 'Gurugram (Cyber Hub)', lat: 28.495, lng: 77.0895 },
+    CORRIDOR_PLACES[0], // New Delhi (Connaught Place)
+    CORRIDOR_PLACES[3], // Noida Sector 18
+    CORRIDOR_PLACES[6], // Gurugram
   ],
   destinations: [
-    { label: 'Agra (Taj East / Inner Ring)', lat: 27.1767, lng: 78.0081 },
-    { label: 'Mathura (Vrindavan Exit)', lat: 27.5706, lng: 77.74 },
+    CORRIDOR_PLACES[10], // Agra (Taj East / Inner Ring)
+    CORRIDOR_PLACES[12], // Mathura (Vrindavan Exit)
   ],
 };
 
