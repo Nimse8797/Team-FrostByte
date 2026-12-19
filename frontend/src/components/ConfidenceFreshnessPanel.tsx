@@ -10,71 +10,72 @@ interface ConfidenceFreshnessPanelProps {
 export const ConfidenceFreshnessPanel: React.FC<ConfidenceFreshnessPanelProps> = ({ quality }) => {
   const confidenceStyle =
     quality.confidence === 'high'
-      ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+      ? 'bg-[#DCEEE5] text-[#0E291F] border-[#B8D7C8]'
       : quality.confidence === 'medium'
-      ? 'bg-amber-100 text-amber-800 border-amber-200'
-      : 'bg-rose-100 text-rose-800 border-rose-200';
+      ? 'bg-[#F7E7CE] text-[#3B2004] border-[#E6CEA8]'
+      : 'bg-[#FFDAD7] text-[#410004] border-[#F2B8B5]';
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div className="animate-zoom-in rounded-xl border border-[#C3C7C5] bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-teal-600" />
-          <h3 className="text-sm font-bold text-slate-900">Data Freshness &amp; Confidence</h3>
+          <ShieldCheck className="h-4 w-4 text-[#293230]" />
+          <h2 className="font-display text-base font-semibold text-[#161D1C]">
+            Data freshness &amp; confidence
+          </h2>
         </div>
         <span
-          className={`rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${confidenceStyle}`}
+          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${confidenceStyle}`}
         >
-          {quality.confidence} Confidence
+          {quality.confidence} confidence
         </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl bg-slate-50 p-3">
-          <span className="block text-[11px] font-medium text-slate-500">Weather Coverage</span>
-          <span className="mt-0.5 block font-mono text-base font-bold text-slate-900">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-lg border border-[#DFE3E1] bg-[#F6F8F7] p-3">
+          <span className="block text-xs text-[#56615F]">Weather coverage</span>
+          <span className="mt-0.5 block font-mono text-base font-bold text-[#161D1C]">
             {quality.weatherCoveragePct}%
           </span>
-          <span className="text-[10px] text-slate-400">
+          <span className="text-[11px] text-[#737876]">
             {quality.totalSegmentsCount - quality.missingSegmentsCount}/{quality.totalSegmentsCount}{' '}
             samples usable
           </span>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-3">
-          <span className="block text-[11px] font-medium text-slate-500">Data Timestamp</span>
-          <span className="mt-0.5 flex items-center gap-1 font-mono text-xs font-semibold text-slate-800">
-            <Database className="h-3.5 w-3.5 text-slate-400" />
+        <div className="rounded-lg border border-[#DFE3E1] bg-[#F6F8F7] p-3">
+          <span className="block text-xs text-[#56615F]">Data timestamp</span>
+          <span className="mt-0.5 flex items-center gap-1 font-mono text-xs font-bold text-[#161D1C]">
+            <Database className="h-3.5 w-3.5 text-[#56615F]" />
             {formatIstDateTime(quality.dataAsOf)}
           </span>
-          <span className="text-[10px] text-slate-400">Open-Meteo + Route Sampling</span>
+          <span className="text-[11px] text-[#737876]">Open-Meteo + route sampling</span>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-3">
-          <span className="block text-[11px] font-medium text-slate-500">Forecast Lead Time</span>
-          <span className="mt-0.5 flex items-center gap-1 font-mono text-base font-bold text-slate-900">
-            <Clock className="h-3.5 w-3.5 text-slate-400" />
+        <div className="rounded-lg border border-[#DFE3E1] bg-[#F6F8F7] p-3">
+          <span className="block text-xs text-[#56615F]">Forecast lead time</span>
+          <span className="mt-0.5 flex items-center gap-1 font-mono text-base font-bold text-[#161D1C]">
+            <Clock className="h-3.5 w-3.5 text-[#56615F]" />
             +{quality.forecastLeadHours}h
           </span>
-          <span className="text-[10px] text-slate-400">Hourly grid interpolation</span>
+          <span className="text-[11px] text-[#737876]">Hourly grid interpolation</span>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-3">
-          <span className="block text-[11px] font-medium text-slate-500">Missing Segments</span>
+        <div className="rounded-lg border border-[#DFE3E1] bg-[#F6F8F7] p-3">
+          <span className="block text-xs text-[#56615F]">Missing segments</span>
           <span
             className={`mt-0.5 block font-mono text-base font-bold ${
-              quality.missingSegmentsCount > 0 ? 'text-rose-700' : 'text-emerald-700'
+              quality.missingSegmentsCount > 0 ? 'text-[#8A1B1E]' : 'text-[#1E4D3B]'
             }`}
           >
             {quality.missingSegmentsCount}
           </span>
-          <span className="text-[10px] text-slate-400">Never imputed as clear</span>
+          <span className="text-[11px] text-[#737876]">Never imputed as clear</span>
         </div>
       </div>
 
-      {/* Mandatory Responsible-Use & Heuristic Disclaimer */}
-      <div className="mt-3 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#F6F8F7] px-3.5 py-2.5 text-xs leading-relaxed text-[#434846]">
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#56615F]" />
         <p>
           FogWindow uses a deterministic visibility-band heuristic (not an official road-safety
           standard). Lower predicted fog exposure does not guarantee a safe journey; forecasts can

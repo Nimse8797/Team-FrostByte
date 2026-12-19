@@ -22,7 +22,7 @@ interface DepartureChartProps {
   onSelectDeparture: (departure: string) => void;
 }
 
-const ROUTE_COLORS = ['#0F766E', '#D97706', '#4F46E5'];
+const ROUTE_COLORS = ['#293230', '#56615F', '#854D0E'];
 
 export const DepartureChart: React.FC<DepartureChartProps> = ({
   results,
@@ -35,7 +35,6 @@ export const DepartureChart: React.FC<DepartureChartProps> = ({
 
   if (!results.length) return null;
 
-  // Collect stable route metadata from first departure
   const routeDefs = results[0].routes.map((r, idx) => ({
     routeId: r.routeId,
     routeName: r.routeName,
@@ -55,48 +54,47 @@ export const DepartureChart: React.FC<DepartureChartProps> = ({
   });
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="animate-zoom-in rounded-xl border border-[#C3C7C5] bg-white p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Clock3 className="h-4 w-4 text-teal-600" />
-            <h3 className="text-sm font-bold text-slate-900">
-              Departure-Window Comparison
-            </h3>
+            <Clock3 className="h-4 w-4 text-[#293230]" />
+            <h2 className="font-display text-base font-semibold text-[#161D1C]">
+              Departure window comparison
+            </h2>
           </div>
-          <p className="text-xs text-slate-500">
-            Click a departure slot below to inspect its route alternatives and segment fog map
+          <p className="mt-0.5 text-xs text-[#56615F]">
+            Lower exposure minutes indicate less predicted fog along the journey
           </p>
         </div>
 
-        {/* Metric Toggle */}
-        <div className="inline-flex rounded-xl bg-slate-100 p-1">
+        <div className="inline-flex rounded-lg bg-[#E9ECEB] p-1">
           <button
             type="button"
             onClick={() => setMetric('fogMinutes')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+            className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
               metric === 'fogMinutes'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#161D1C]'
+                : 'text-[#56615F] hover:text-[#161D1C]'
             }`}
           >
-            Fog Exposure (min)
+            Fog exposure (min)
           </button>
           <button
             type="button"
             onClick={() => setMetric('fogAvoidanceScore')}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+            className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
               metric === 'fogAvoidanceScore'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white text-[#161D1C]'
+                : 'text-[#56615F] hover:text-[#161D1C]'
             }`}
           >
-            Fog Avoidance Score
+            Avoidance score
           </button>
         </div>
       </div>
 
-      {/* Interactive Departure Time Selector Pills */}
+      {/* Departure Time Pills */}
       <div className="mb-4 flex flex-wrap gap-1.5">
         {results.map((res) => {
           const isSelected = res.departure === selectedDeparture;
@@ -109,33 +107,29 @@ export const DepartureChart: React.FC<DepartureChartProps> = ({
               key={res.departure}
               type="button"
               onClick={() => onSelectDeparture(res.departure)}
-              className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition duration-100 ${
                 isSelected
-                  ? 'border-teal-700 bg-teal-700 text-white shadow-sm'
+                  ? 'border-[#293230] bg-[#293230] text-white'
                   : isRecommended
-                  ? 'border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100'
-                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  ? 'border-[#B8D7C8] bg-[#DCEEE5] text-[#0E291F] hover:bg-[#CBE5D8]'
+                  : 'border-[#C3C7C5] bg-[#F6F8F7] text-[#434846] hover:bg-[#E9ECEB]'
               }`}
             >
               <span className="font-mono">{formatIstTime(res.departure).replace(' IST', '')}</span>
               <span
-                className={`rounded px-1.5 py-0.5 text-[10px] ${
+                className={`rounded-full px-1.5 py-0.5 text-[10px] ${
                   isSelected
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-[#3F4946] text-[#DBE5E1]'
                     : exceedsThreshold
-                    ? 'bg-rose-100 text-rose-800'
-                    : 'bg-emerald-100 text-emerald-800'
+                    ? 'bg-[#FFDAD7] text-[#8A1B1E]'
+                    : 'bg-[#DCEEE5] text-[#1E4D3B]'
                 }`}
               >
                 {bestFog}m
               </span>
               {isRecommended && (
-                <span
-                  className={`text-[10px] font-bold uppercase ${
-                    isSelected ? 'text-teal-100' : 'text-teal-700'
-                  }`}
-                >
-                  ★ Best
+                <span className={`text-[10px] ${isSelected ? 'text-[#DCEEE5]' : 'text-[#1E4D3B]'}`}>
+                  Best
                 </span>
               )}
             </button>
@@ -147,27 +141,27 @@ export const DepartureChart: React.FC<DepartureChartProps> = ({
       <div className="h-[230px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#E2E6E4" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#475569', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-              axisLine={{ stroke: '#CBD5E1' }}
+              tick={{ fill: '#434846', fontSize: 11, fontFamily: 'Space Mono' }}
+              axisLine={{ stroke: '#C3C7C5' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#64748B', fontSize: 11 }}
+              tick={{ fill: '#56615F', fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               domain={metric === 'fogAvoidanceScore' ? [0, 100] : [0, 'auto']}
               unit={metric === 'fogMinutes' ? 'm' : ''}
             />
             <Tooltip
-              cursor={{ fill: '#F1F5F9' }}
+              cursor={{ fill: '#F6F8F7' }}
               contentStyle={{
-                borderRadius: '12px',
-                border: '1px solid #E2E8F0',
+                borderRadius: '10px',
+                border: '1px solid #C3C7C5',
+                backgroundColor: '#FFFFFF',
                 fontSize: '12px',
-                boxShadow: '0 10px 15px -3px rgba(15, 23, 42, 0.1)',
               }}
               formatter={(value: number, name: string) => [
                 metric === 'fogMinutes' ? `${value} fog min` : `${value} / 100`,
@@ -179,13 +173,13 @@ export const DepartureChart: React.FC<DepartureChartProps> = ({
             {metric === 'fogMinutes' && (
               <ReferenceLine
                 y={maxExposureThresholdMin}
-                stroke="#E11D48"
+                stroke="#8A1B1E"
                 strokeDasharray="5 5"
                 strokeWidth={1.5}
                 label={{
                   value: `Threshold (${maxExposureThresholdMin}m)`,
                   position: 'insideTopRight',
-                  fill: '#BE123C',
+                  fill: '#8A1B1E',
                   fontSize: 10,
                   fontWeight: 600,
                 }}
@@ -197,7 +191,7 @@ export const DepartureChart: React.FC<DepartureChartProps> = ({
                 dataKey={rd.routeId}
                 name={rd.shortName}
                 fill={rd.color}
-                radius={[6, 6, 0, 0]}
+                radius={[5, 5, 0, 0]}
                 maxBarSize={26}
               />
             ))}

@@ -18,10 +18,12 @@ import {
   getValidationReport,
 } from './services/api';
 import { formatIstTime } from './utils/fogClassifier';
+import { SnowfallOverlay } from './components/SnowfallOverlay';
+import { SidebarNav } from './components/SidebarNav';
+import { SegmentInspector } from './components/SegmentInspector';
 import { TopNav } from './components/TopNav';
-import { TripForm } from './components/TripForm';
 import { RecommendationBanner } from './components/RecommendationBanner';
-import { RouteMap } from './components/RouteMap';
+import { RouteMap, type MapZoomRequest } from './components/RouteMap';
 import { DepartureChart } from './components/DepartureChart';
 import { RouteCards } from './components/RouteCards';
 import { SegmentTimeline } from './components/SegmentTimeline';
@@ -42,6 +44,12 @@ export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [simulatedState, setSimulatedState] = useState<SimulatedState>('normal');
   const [apiModalOpen, setApiModalOpen] = useState(false);
+
+  // Layout & zoom states
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
+  const [zoomRequest, setZoomRequest] = useState<MapZoomRequest | null>(null);
 
   // Planner state
   const [planRequest, setPlanRequest] = useState<PlanRequest>(() => createDefaultPlanRequest());
@@ -69,6 +77,17 @@ export function App() {
 
   // Share button feedback
   const [shareCopied, setShareCopied] = useState(false);
+
+  const triggerZoom = useCallback(
+    (target: 'overview' | 'peak' | 'segment', segmentId?: string) => {
+      setZoomRequest((prev) => ({
+        target,
+        segmentId,
+        nonce: (prev?.nonce ?? 0) + 1,
+      }));
+    },
+    []
+  );
 
   const syncSelectionFromPlan = useCallback((res: PlanResponse, isReplay: boolean) => {
     const firstDep = res.recommendation.departure ?? res.results[0]?.departure ?? '';
@@ -142,12 +161,10 @@ export function App() {
     [syncSelectionFromPlan]
   );
 
-  // Initial load
   useEffect(() => {
     void checkHealth(dataMode, apiBaseUrl).then(setHealth).catch(() => setHealth(null));
     void runPlanner(planRequest, dataMode, apiBaseUrl, simulatedState, scenarioPreset);
     void runReplay(replayScenarioId, dataMode, apiBaseUrl);
-    // Run once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -205,11 +222,49 @@ export function App() {
   const activeRoute =
     activeRoutes.find((r) => r.routeId === selectedRouteId) ?? activeRoutes[0] ?? null;
 
+  const activeReplayDep =
+    replayPlan?.results.find((r) => r.departure === replayDeparture) ?? replayPlan?.results[0];
+  const activeReplayRoutes = activeReplayDep?.routes ?? [];
+  const activeReplayRoute =
+    activeReplayRoutes.find((r) => r.routeId === replayRouteId) ?? activeReplayRoutes[0] ?? null;
+
+  const inspectorRoute = activeView === 'replay' ? activeReplayRoute : activeRoute;
+  const inspectorSegmentId = activeView === 'replay' ? replaySegmentId : selectedSegmentId;
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <TopNav
+    <div className="alpine-canvas relative flex min-h-screen text-[#161D1C]">
+      <SnowfallOverlay />
+
+      <SidebarNav
         activeView={activeView}
-        onChangeView={setActiveView}
+        onChangeView={(v) => {
+          setActiveView(v);
+          triggerZoom('overview');
+        }}
+        collapsed={sidebarCollapsed}
+        mobileOpen={mobileMenuOpen}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        request={planRequest}
+        loadingPlan={loadingPlan}
+        activeScenarioPreset={scenarioPreset}
+        onSelectScenarioPreset={(preset) => {
+          setScenarioPreset(preset);
+          setSimulatedState('normal');
+          void runPlanner(planRequest, dataMode, apiBaseUrl, 'normal', preset);
+        }}
+        onSubmitPlan={(nextReq, preset) => {
+          const effectivePreset = preset ?? scenarioPreset;
+          setPlanRequest(nextReq);
+          void runPlanner(nextReq, dataMode, apiBaseUrl, simulatedState, effectivePreset);
+        }}
+        departureResults={planResponse?.results ?? []}
+        selectedDeparture={activeDepResult?.departure ?? ''}
+        recommendedDeparture={planResponse?.recommendation.departure ?? null}
+        onSelectDeparture={(dep) => {
+          setSelectedDeparture(dep);
+          setSelectedSegmentId(null);
+        }}
         dataMode={dataMode}
         health={health}
         simulatedState={simulatedState}
@@ -218,51 +273,19 @@ export function App() {
         shareCopied={shareCopied}
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6">
-        {activeView === 'planner' && (
-          <div className="grid gap-6 lg:grid-cols-12">
-            {/* Left Sidebar: Trip Controls */}
-            <aside className="space-y-4 lg:col-span-4 xl:col-span-3">
-              <div className="lg:sticky lg:top-20 space-y-4">
-                <TripForm
-                  request={planRequest}
-                  loading={loadingPlan}
-                  activeScenarioPreset={scenarioPreset}
-                  onSelectScenarioPreset={(preset) => {
-                    setScenarioPreset(preset);
-                    setSimulatedState('normal');
-                    void runPlanner(planRequest, dataMode, apiBaseUrl, 'normal', preset);
-                  }}
-                  onSubmit={(nextReq, preset) => {
-                    const effectivePreset = preset ?? scenarioPreset;
-                    setPlanRequest(nextReq);
-                    void runPlanner(nextReq, dataMode, apiBaseUrl, simulatedState, effectivePreset);
-                  }}
-                />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopNav
+          activeView={activeView}
+          originLabel={planRequest.origin.label}
+          destinationLabel={planRequest.destination.label}
+          inspectorOpen={inspectorOpen}
+          onToggleMobileMenu={() => setMobileMenuOpen(true)}
+          onToggleInspector={() => setInspectorOpen((o) => !o)}
+        />
 
-                {/* Concise Scoring Explainer */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm">
-                  <h3 className="font-bold text-slate-800">How FogWindow Evaluates Trips</h3>
-                  <ul className="mt-2 space-y-1.5 leading-relaxed">
-                    <li>
-                      • Samples corridor every 5–25 km and estimates{' '}
-                      <strong>arrival time</strong> at each segment.
-                    </li>
-                    <li>
-                      • Weights visibility: Dense (&lt;200m: 1.0), Moderate (200–499m: 0.7), Light
-                      (500–999m: 0.3), Clear (0.0).
-                    </li>
-                    <li>
-                      • Never marks a route &ldquo;safe&rdquo;; advises{' '}
-                      <strong>Postpone</strong> if all windows exceed your threshold.
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </aside>
-
-            {/* Main Content: Results, Map, Chart, Cards, Timeline */}
-            <section className="space-y-5 lg:col-span-8 xl:col-span-9">
+        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-8">
+          {activeView === 'planner' && (
+            <div className="space-y-6">
               {loadingPlan ? (
                 <PlannerLoadingSkeleton />
               ) : planError ? (
@@ -312,6 +335,7 @@ export function App() {
                       setSelectedDeparture(dep);
                       setSelectedRouteId(rId);
                       setSelectedSegmentId(null);
+                      triggerZoom('overview');
                     }}
                     onOpenReplay={() => setActiveView('replay')}
                   />
@@ -321,11 +345,16 @@ export function App() {
                     selectedRouteId={activeRoute?.routeId ?? 'r1'}
                     selectedDeparture={activeDepResult?.departure ?? ''}
                     selectedSegmentId={selectedSegmentId}
+                    zoomRequest={zoomRequest}
                     onSelectRoute={(rId) => {
                       setSelectedRouteId(rId);
                       setSelectedSegmentId(null);
+                      triggerZoom('overview');
                     }}
-                    onSelectSegment={(segId) => setSelectedSegmentId(segId)}
+                    onSelectSegment={(segId) => {
+                      setSelectedSegmentId(segId);
+                      triggerZoom('segment', segId);
+                    }}
                   />
 
                   <DepartureChart
@@ -350,6 +379,7 @@ export function App() {
                     onSelectRoute={(rId) => {
                       setSelectedRouteId(rId);
                       setSelectedSegmentId(null);
+                      triggerZoom('overview');
                     }}
                   />
 
@@ -357,63 +387,88 @@ export function App() {
                     <SegmentTimeline
                       route={activeRoute}
                       selectedSegmentId={selectedSegmentId}
-                      onSelectSegment={(segId) => setSelectedSegmentId(segId)}
+                      onSelectSegment={(segId) => {
+                        setSelectedSegmentId(segId);
+                        triggerZoom('segment', segId);
+                      }}
                     />
                   )}
 
                   <ConfidenceFreshnessPanel quality={planResponse.quality} />
                 </>
               )}
-            </section>
+            </div>
+          )}
+
+          {activeView === 'replay' && (
+            <ReplayView
+              activeScenarioId={replayScenarioId}
+              replayPlan={replayPlan}
+              loading={loadingReplay}
+              error={replayError}
+              isLiveMode={dataMode === 'live'}
+              selectedDeparture={replayDeparture}
+              selectedRouteId={replayRouteId}
+              selectedSegmentId={replaySegmentId}
+              zoomRequest={zoomRequest}
+              onSelectScenario={(id) => {
+                setReplayScenarioId(id);
+                void runReplay(id, dataMode, apiBaseUrl);
+              }}
+              onRetry={() => void runReplay(replayScenarioId, dataMode, apiBaseUrl)}
+              onSwitchToMock={() => {
+                setDataMode('mock');
+                void runReplay(replayScenarioId, 'mock', apiBaseUrl);
+              }}
+              onSelectDeparture={(dep) => {
+                setReplayDeparture(dep);
+                setReplaySegmentId(null);
+              }}
+              onSelectRoute={(rId) => {
+                setReplayRouteId(rId);
+                setReplaySegmentId(null);
+                triggerZoom('overview');
+              }}
+              onSelectSegment={(segId) => {
+                setReplaySegmentId(segId);
+                triggerZoom('segment', segId);
+              }}
+            />
+          )}
+
+          {activeView === 'validation' && <ValidationView report={getValidationReport()} />}
+        </main>
+
+        <footer className="border-t border-[#C3C7C5]/80 bg-[#F6F8F7] py-4 text-xs text-[#56615F]">
+          <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-2 px-4 sm:flex-row sm:items-center sm:px-8">
+            <p>
+              <strong className="font-medium text-[#161D1C]">FogWindow (Winter SafeRoute)</strong> ·
+              AWS Winter Hacks 2026
+            </p>
+            <p>
+              Data attribution: Open-Meteo (CC BY 4.0) · Airport METAR (IEM) · Map tiles &copy;
+              OpenStreetMap / CARTO
+            </p>
           </div>
-        )}
+        </footer>
+      </div>
 
-        {activeView === 'replay' && (
-          <ReplayView
-            activeScenarioId={replayScenarioId}
-            replayPlan={replayPlan}
-            loading={loadingReplay}
-            error={replayError}
-            isLiveMode={dataMode === 'live'}
-            selectedDeparture={replayDeparture}
-            selectedRouteId={replayRouteId}
-            selectedSegmentId={replaySegmentId}
-            onSelectScenario={(id) => {
-              setReplayScenarioId(id);
-              void runReplay(id, dataMode, apiBaseUrl);
-            }}
-            onRetry={() => void runReplay(replayScenarioId, dataMode, apiBaseUrl)}
-            onSwitchToMock={() => {
-              setDataMode('mock');
-              void runReplay(replayScenarioId, 'mock', apiBaseUrl);
-            }}
-            onSelectDeparture={(dep) => {
-              setReplayDeparture(dep);
-              setReplaySegmentId(null);
-            }}
-            onSelectRoute={(rId) => {
-              setReplayRouteId(rId);
-              setReplaySegmentId(null);
-            }}
-            onSelectSegment={(segId) => setReplaySegmentId(segId)}
-          />
-        )}
-
-        {activeView === 'validation' && <ValidationView report={getValidationReport()} />}
-      </main>
-
-      <footer className="mt-10 border-t border-slate-200 bg-white py-5 text-xs text-slate-500">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 sm:flex-row sm:items-center sm:px-6">
-          <p>
-            <strong>FogWindow (Winter SafeRoute)</strong> · AWS Winter Hacks 2026 · Member 2
-            Frontend
-          </p>
-          <p>
-            Data attribution: Open-Meteo Forecast API · Airport METAR (IEM) · Map tiles &copy;
-            OpenStreetMap / CARTO · Heuristic classifier only
-          </p>
-        </div>
-      </footer>
+      {activeView !== 'validation' && (
+        <SegmentInspector
+          route={inspectorRoute}
+          selectedSegmentId={inspectorSegmentId}
+          open={inspectorOpen}
+          onToggleOpen={() => setInspectorOpen(false)}
+          onSelectAndZoomSegment={(segId) => {
+            if (activeView === 'replay') {
+              setReplaySegmentId(segId);
+            } else {
+              setSelectedSegmentId(segId);
+            }
+            triggerZoom('segment', segId);
+          }}
+        />
+      )}
 
       <ApiConfigModal
         isOpen={apiModalOpen}

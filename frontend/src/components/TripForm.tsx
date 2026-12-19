@@ -7,7 +7,6 @@ import {
   MapPin,
   Navigation,
   SlidersHorizontal,
-  Sparkles,
 } from 'lucide-react';
 import type { PlanRequest, TravelMode } from '../types/fogwindow';
 import { CORRIDOR_LOCATIONS } from '../mocks/corridorData';
@@ -17,13 +16,16 @@ interface TripFormProps {
   request: PlanRequest;
   loading: boolean;
   activeScenarioPreset: 'optimal_later' | 'severe_postpone' | 'partial_coverage';
-  onSubmit: (nextRequest: PlanRequest, preset?: 'optimal_later' | 'severe_postpone' | 'partial_coverage') => void;
+  onSubmit: (
+    nextRequest: PlanRequest,
+    preset?: 'optimal_later' | 'severe_postpone' | 'partial_coverage'
+  ) => void;
   onSelectScenarioPreset: (preset: 'optimal_later' | 'severe_postpone' | 'partial_coverage') => void;
 }
 
 const TRAVEL_MODES: { id: TravelMode; label: string }[] = [
   { id: 'cab', label: 'Cab' },
-  { id: 'car', label: 'Family Car' },
+  { id: 'car', label: 'Car' },
   { id: 'suv', label: 'SUV' },
   { id: 'bus', label: 'Bus' },
 ];
@@ -89,37 +91,27 @@ export const TripForm: React.FC<TripFormProps> = ({
   };
 
   return (
-    <form
-      onSubmit={handleFormSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
-    >
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">
-            Trip Parameters
-          </h2>
-          <p className="text-xs text-slate-500">Primary corridor: Delhi – Agra</p>
-        </div>
-        <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] font-medium text-slate-600">
-          IST (+05:30)
-        </span>
+    <form onSubmit={handleFormSubmit} className="space-y-3">
+      <div className="flex items-center justify-between px-1">
+        <span className="text-xs font-medium text-[#56615F]">Corridor &amp; window</span>
+        <span className="font-mono text-[11px] text-[#737876]">IST</span>
       </div>
 
       {/* Origin & Destination */}
-      <div className="space-y-3">
+      <div className="space-y-2.5 rounded-xl border border-[#DFE3E1] bg-white p-3">
         <div>
           <label
             htmlFor="origin-select"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+            className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#434846]"
           >
-            <MapPin className="h-3.5 w-3.5 text-teal-600" />
+            <MapPin className="h-3 w-3 text-[#293230]" />
             Origin
           </label>
           <select
             id="origin-select"
             value={originIdx}
             onChange={(e) => setOriginIdx(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2.5 py-1.5 text-xs font-medium text-[#161D1C] outline-none transition focus:border-[#293230] focus:bg-white"
           >
             {CORRIDOR_LOCATIONS.origins.map((loc, idx) => (
               <option key={loc.label} value={idx}>
@@ -132,16 +124,16 @@ export const TripForm: React.FC<TripFormProps> = ({
         <div>
           <label
             htmlFor="dest-select"
-            className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+            className="mb-1 flex items-center gap-1.5 text-xs font-medium text-[#434846]"
           >
-            <Navigation className="h-3.5 w-3.5 text-rose-600" />
+            <Navigation className="h-3 w-3 text-[#8A1B1E]" />
             Destination
           </label>
           <select
             id="dest-select"
             value={destIdx}
             onChange={(e) => setDestIdx(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/20"
+            className="w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2.5 py-1.5 text-xs font-medium text-[#161D1C] outline-none transition focus:border-[#293230] focus:bg-white"
           >
             {CORRIDOR_LOCATIONS.destinations.map((loc, idx) => (
               <option key={loc.label} value={idx}>
@@ -152,22 +144,22 @@ export const TripForm: React.FC<TripFormProps> = ({
         </div>
       </div>
 
-      {/* Travel Mode */}
-      <div className="mt-4">
-        <span className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-          <Car className="h-3.5 w-3.5 text-slate-500" />
-          Travel Mode
+      {/* Vehicle Mode */}
+      <div>
+        <span className="mb-1.5 flex items-center gap-1.5 px-1 text-xs font-medium text-[#56615F]">
+          <Car className="h-3 w-3" />
+          Vehicle
         </span>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="grid grid-cols-4 gap-1">
           {TRAVEL_MODES.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setMode(m.id)}
-              className={`rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg border px-1.5 py-1.5 text-xs font-medium transition ${
                 mode === m.id
-                  ? 'border-teal-600 bg-teal-50 text-teal-800 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-[#293230] bg-[#293230] text-white'
+                  : 'border-[#C3C7C5] bg-white text-[#434846] hover:bg-[#E9ECEB]'
               }`}
             >
               {m.label}
@@ -177,15 +169,15 @@ export const TripForm: React.FC<TripFormProps> = ({
       </div>
 
       {/* Departure Window */}
-      <div className="mt-4 space-y-2.5">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-          <CalendarClock className="h-3.5 w-3.5 text-slate-500" />
-          Departure Window
+      <div className="space-y-2.5 rounded-xl border border-[#DFE3E1] bg-white p-3">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-[#434846]">
+          <CalendarClock className="h-3 w-3 text-[#293230]" />
+          Departure window
         </span>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="trip-date" className="block text-[11px] font-medium text-slate-500">
+            <label htmlFor="trip-date" className="block text-[11px] text-[#737876]">
               Date
             </label>
             <input
@@ -195,73 +187,72 @@ export const TripForm: React.FC<TripFormProps> = ({
               max={maxDate}
               value={tripDate}
               onChange={(e) => setTripDate(e.target.value)}
-              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
+              className="mt-0.5 w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2 py-1 font-mono text-[11px] text-[#161D1C] outline-none focus:border-[#293230] focus:bg-white"
             />
           </div>
           <div>
-            <label htmlFor="step-min" className="block text-[11px] font-medium text-slate-500">
+            <label htmlFor="step-min" className="block text-[11px] text-[#737876]">
               Interval
             </label>
             <select
               id="step-min"
               value={stepMinutes}
               onChange={(e) => setStepMinutes(Number(e.target.value))}
-              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
+              className="mt-0.5 w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2 py-1 text-[11px] font-medium text-[#161D1C] outline-none focus:border-[#293230] focus:bg-white"
             >
-              <option value={30}>Every 30 min</option>
-              <option value={60}>Every 60 min</option>
+              <option value={30}>30 min</option>
+              <option value={60}>60 min</option>
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label htmlFor="start-time" className="block text-[11px] font-medium text-slate-500">
-              Earliest (IST)
+            <label htmlFor="start-time" className="block text-[11px] text-[#737876]">
+              Earliest
             </label>
             <input
               id="start-time"
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
+              className="mt-0.5 w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2 py-1 font-mono text-[11px] text-[#161D1C] outline-none focus:border-[#293230] focus:bg-white"
             />
           </div>
           <div>
-            <label htmlFor="end-time" className="block text-[11px] font-medium text-slate-500">
-              Latest (IST)
+            <label htmlFor="end-time" className="block text-[11px] text-[#737876]">
+              Latest
             </label>
             <input
               id="end-time"
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="mt-0.5 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-teal-500 focus:bg-white"
+              className="mt-0.5 w-full rounded-lg border border-[#C3C7C5] bg-[#F6F8F7] px-2 py-1 font-mono text-[11px] text-[#161D1C] outline-none focus:border-[#293230] focus:bg-white"
             />
           </div>
         </div>
       </div>
 
-      {/* Quick Scenario Presets for Mock / Demo Testing */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-          <Sparkles className="h-3.5 w-3.5 text-teal-600" />
-          Condition Profile (Demo)
-        </div>
-        <div className="grid grid-cols-3 gap-1.5">
+      {/* Mock Scenario Profile */}
+      <div className="rounded-xl border border-[#DFE3E1] bg-white p-2.5">
+        <span className="mb-1.5 block text-[11px] font-medium text-[#56615F]">
+          Demo weather profile
+        </span>
+        <div className="grid grid-cols-3 gap-1">
           {[
-            { id: 'optimal_later' as const, label: 'Clearing Fog' },
-            { id: 'severe_postpone' as const, label: 'Dense (Postpone)' },
-            { id: 'partial_coverage' as const, label: 'Sparse Data' },
+            { id: 'optimal_later' as const, label: 'Clearing' },
+            { id: 'severe_postpone' as const, label: 'Postpone' },
+            { id: 'partial_coverage' as const, label: 'Sparse' },
           ].map((preset) => (
             <button
               key={preset.id}
               type="button"
               onClick={() => onSelectScenarioPreset(preset.id)}
-              className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+              className={`rounded-lg px-1.5 py-1 text-[11px] font-medium transition ${
                 activeScenarioPreset === preset.id
-                  ? 'bg-slate-800 text-white shadow-sm'
-                  : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100'
+                  ? 'bg-[#293230] text-white'
+                  : 'bg-[#F6F8F7] text-[#434846] ring-1 ring-[#C3C7C5]/70 hover:bg-[#E9ECEB]'
               }`}
             >
               {preset.label}
@@ -270,26 +261,26 @@ export const TripForm: React.FC<TripFormProps> = ({
         </div>
       </div>
 
-      {/* Collapsible Threshold & Classifier Preferences */}
-      <div className="mt-3">
+      {/* Collapsible Thresholds */}
+      <div>
         <button
           type="button"
           onClick={() => setShowAdvanced((prev) => !prev)}
-          className="flex w-full items-center justify-between rounded-lg px-1 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+          className="flex w-full items-center justify-between rounded-lg px-1 py-1 text-xs font-medium text-[#56615F] hover:text-[#161D1C]"
         >
           <span className="flex items-center gap-1.5">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            Thresholds &amp; Assumptions
+            <SlidersHorizontal className="h-3 w-3" />
+            Thresholds &amp; assumptions
           </span>
-          {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          {showAdvanced ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
 
         {showAdvanced && (
-          <div className="mt-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+          <div className="mt-1.5 space-y-2.5 rounded-xl border border-[#DFE3E1] bg-white p-3 text-xs">
             <div>
-              <div className="flex justify-between font-medium text-slate-700">
-                <span>Postpone threshold (fog min)</span>
-                <span className="font-mono font-bold text-teal-700">{maxExposureMinutes} min</span>
+              <div className="flex justify-between text-[#434846]">
+                <span>Postpone threshold</span>
+                <span className="font-mono font-medium text-[#161D1C]">{maxExposureMinutes} min</span>
               </div>
               <input
                 type="range"
@@ -298,14 +289,14 @@ export const TripForm: React.FC<TripFormProps> = ({
                 step={5}
                 value={maxExposureMinutes}
                 onChange={(e) => setMaxExposureMinutes(Number(e.target.value))}
-                className="mt-1 w-full accent-teal-600"
+                className="mt-1 w-full accent-[#293230]"
               />
             </div>
 
             <div>
-              <div className="flex justify-between font-medium text-slate-700">
+              <div className="flex justify-between text-[#434846]">
                 <span>Min weather coverage</span>
-                <span className="font-mono font-bold text-teal-700">{minCoveragePct}%</span>
+                <span className="font-mono font-medium text-[#161D1C]">{minCoveragePct}%</span>
               </div>
               <input
                 type="range"
@@ -314,14 +305,14 @@ export const TripForm: React.FC<TripFormProps> = ({
                 step={5}
                 value={minCoveragePct}
                 onChange={(e) => setMinCoveragePct(Number(e.target.value))}
-                className="mt-1 w-full accent-teal-600"
+                className="mt-1 w-full accent-[#293230]"
               />
             </div>
 
             <div>
-              <div className="flex justify-between font-medium text-slate-700">
-                <span>Slowdown factor α (assumed)</span>
-                <span className="font-mono font-bold text-teal-700">{alphaSlowdown.toFixed(1)}</span>
+              <div className="flex justify-between text-[#434846]">
+                <span>Slowdown α (assumed)</span>
+                <span className="font-mono font-medium text-[#161D1C]">{alphaSlowdown.toFixed(1)}</span>
               </div>
               <input
                 type="range"
@@ -330,17 +321,17 @@ export const TripForm: React.FC<TripFormProps> = ({
                 step={0.1}
                 value={alphaSlowdown}
                 onChange={(e) => setAlphaSlowdown(Number(e.target.value))}
-                className="mt-1 w-full accent-teal-600"
+                className="mt-1 w-full accent-[#293230]"
               />
             </div>
 
-            <label className="flex cursor-pointer items-center justify-between gap-2 pt-1">
-              <span className="font-medium text-slate-700">Include minor-road penalty</span>
+            <label className="flex cursor-pointer items-center justify-between gap-2 pt-0.5">
+              <span className="text-[#434846]">Minor-road penalty</span>
               <input
                 type="checkbox"
                 checked={includeMinorRoadPenalty}
                 onChange={(e) => setIncludeMinorRoadPenalty(e.target.checked)}
-                className="h-4 w-4 rounded accent-teal-600"
+                className="h-3.5 w-3.5 rounded accent-[#293230]"
               />
             </label>
           </div>
@@ -350,15 +341,15 @@ export const TripForm: React.FC<TripFormProps> = ({
       <button
         type="submit"
         disabled={loading}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#293230] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#3F4946] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? (
           <>
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-            Evaluating Segments…
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            Evaluating…
           </>
         ) : (
-          'Compare Departure Windows'
+          'Compare departure windows'
         )}
       </button>
     </form>

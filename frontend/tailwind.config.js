@@ -4,16 +4,17 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['Instrument Sans', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Space Grotesk', 'Instrument Sans', 'system-ui', 'sans-serif'],
+        mono: ['Space Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
         fog: {
-          dense: '#DC2626',
-          moderate: '#EA580C',
-          light: '#CA8A04',
-          clear: '#059669',
-          unknown: '#64748B',
+          dense: '#8A1B1E',
+          moderate: '#854D0E',
+          light: '#A16207',
+          clear: '#1E4D3B',
+          unknown: '#56615F',
         },
       },
     },
