@@ -104,6 +104,12 @@ def build_plan(body, deps, now=None, route_fn=get_routes, check_dates=True):
                             f"predicted fog minutes; peak segment is {route['peakSegmentLevel']} near "
                             f"{route['peakSegmentName']}. Conditions may change."),
         }
+        if advice != "postpone_or_reassess":
+            same = {o[1]["fogMinutes"] for o in eligible if o[1]["routeId"] == recommendation["routeId"]}
+            if len(req["departures"]) > 1 and len(same) == 1:
+                recommendation["explanation"] = (
+                    f"All compared departure times have the same predicted fog exposure "
+                    f"({same.pop()} fog min) on {recommendation['routeName']}. Conditions may change.")        
     if missing:
         warnings.append(f"{missing} segment evaluations have unknown visibility (not treated as clear).")
 

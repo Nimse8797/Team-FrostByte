@@ -1,14 +1,26 @@
-"""Replay scenario settings. The dates are real days; their weather is captured from
-Open-Meteo's historical forecast (capture.py) and saved in backend/replay/data/."""
+"""Replay scenario settings. The dates are real days chosen from OBSERVED Delhi airport
+METAR before looking at any forecast output (see validation/find_fog_days.py and
+validation/find_clearing_days.py). Their weather is the saved Open-Meteo historical
+forecast (capture.py), so replay shows what OUR forecast said, even where it disagrees
+with what was observed."""
 from backend.routing.fixtures import CORRIDORS
 
 SCENARIOS = {
-    "replay-2025-12-28-morning": {"date": "2025-12-28", "maxExposureMinutes": 45,
-                                  "minCoveragePct": 75, "simulateGaps": False},
-    "replay-2026-01-04-dense": {"date": "2026-01-04", "maxExposureMinutes": 45,
-                                "minCoveragePct": 75, "simulateGaps": False},
-    "replay-2026-01-11-partial": {"date": "2026-01-11", "maxExposureMinutes": 45,
-                                  "minCoveragePct": 80, "simulateGaps": True},
+    "replay-2025-12-24-forecast-miss": {
+        "date": "2025-12-24", "title": "Forecast miss (fog observed, forecast clear)",
+        "observed": "Observed at Delhi airport (METAR): 97 m at 05:00 IST, first reaching 1,000 m at 10:00 IST. Our saved forecast showed no fog.",
+        "maxExposureMinutes": 45, "minCoveragePct": 75, "simulateGaps": False,
+    },
+    "replay-2025-12-29-dense": {
+        "date": "2025-12-29", "title": "Persistent dense fog",
+        "observed": "Observed at Delhi airport (METAR): 48 m at every reading from 05:00 to 08:00 IST.",
+        "maxExposureMinutes": 45, "minCoveragePct": 75, "simulateGaps": False,
+    },
+    "replay-2025-12-29-partial": {
+        "date": "2025-12-29", "title": "Missing visibility data (simulated gaps)",
+        "observed": "Observed at Delhi airport (METAR): 48 m at every reading from 05:00 to 08:00 IST.",
+        "maxExposureMinutes": 45, "minCoveragePct": 80, "simulateGaps": True,
+    },
 }
 
 
