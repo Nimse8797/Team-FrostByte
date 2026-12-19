@@ -6,7 +6,7 @@ CORRIDORS = [
     {"routeId": "r1", "routeName": "Yamuna Expressway (NE-2)",
      "roadSummary": "Access-controlled 6-lane expressway via Greater Noida & Jewar",
      "distanceKm": 212, "durationMin": 185, "minorRoadPenaltyMin": 0,
-     "via": [(28.448, 77.515), (28.1286, 77.5542), (27.805, 77.685)],
+     "via": [(28.448, 77.515), (28.1286, 77.5542), (27.8537, 77.65135)],
      "points": [(28.6139, 77.209), (28.532, 77.345), (28.448, 77.515), (28.321, 77.558),
                 (28.1286, 77.5542), (27.972, 77.624), (27.805, 77.685), (27.5706, 77.74),
                 (27.402, 77.848), (27.285, 77.968), (27.1767, 78.0081)]},
