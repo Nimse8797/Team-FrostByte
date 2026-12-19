@@ -90,7 +90,7 @@ class DynamoCache:
         except (TypeError, ValueError) as exc:
             log.warning("DynamoDB cache payload not serializable: %s", type(exc).__name__)
             return
-        now = self._clock()
+        now = int(self._clock())
         raw_ttl = self.ttl_seconds if ttl_seconds is None else ttl_seconds
         try:
             ttl = min(max(int(raw_ttl), 1), MAX_TTL_SECONDS)
@@ -103,7 +103,7 @@ class DynamoCache:
                 "payload": payload,
                 "cachedAt": now,
                 "expiresAt": expires,
-                "ttl": int(expires),
+                "ttl": expires,
             })
         except Exception as exc:
             log.warning("DynamoDB cache put failed: %s", type(exc).__name__)

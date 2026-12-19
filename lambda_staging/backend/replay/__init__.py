@@ -75,9 +75,9 @@ def run_replay(scenario_id):
     plan["isHistoricalReplay"] = True
     plan["replayMeta"] = {
         "scenarioId": scenario_id,
-        "title": f"{sc['date']} · Historical replay (saved forecast)",
+        "title": f"{sc['date']} · {sc['title']}",
         "dateLabel": f"{sc['date']} (Historical Replay)",
-        "description": " ".join(notes),
+        "description": " ".join(notes + [sc["observed"]]),
         "expectedOutcome": plan["recommendation"]["explanation"],
     }
     return plan
