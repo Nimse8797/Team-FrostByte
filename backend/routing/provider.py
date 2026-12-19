@@ -26,18 +26,17 @@ def fixture_routes(origin, destination):
              "path": list(c["points"])} for c in CORRIDORS]
 
 
-def _call(client, origin, destination, via):
+def _call(client, origin, destination):
+    """Amazon's own fastest route plus up to two alternatives, with road names per span."""
     args = {
         "Origin": [origin[1], origin[0]],
         "Destination": [destination[1], destination[0]],
         "TravelMode": "Car",
         "LegGeometryFormat": "Simple",
         "LegAdditionalFeatures": ["Summary"],
+        "SpanAdditionalFeatures": ["Names", "Distance"],
+        "MaxAlternatives": 2,
     }
-    if via:
-        args["Waypoints"] = [{"Position": [lng, lat], "PassThrough": True} for lat, lng in via]
-    else:
-        args["MaxAlternatives"] = 2
     return client.calculate_routes(**args).get("Routes", [])
 
 
@@ -51,6 +50,37 @@ def _parse(route):
     return path, round(metres / 1000, 1), round(seconds / 60)
 
 
+def _expressway_share(route, total_km, name="yamuna expressway"):
+    """Fraction of the route that Amazon labels with this road name (0 if spans are missing)."""
+    metres = 0
+    for leg in route["Legs"]:
+        for span in leg["VehicleLegDetails"].get("Spans", []):
+            if any(name in (n.get("Value") or "").lower() for n in span.get("Names", [])):
+                metres += span.get("Distance", 0)
+    return metres / 1000 / total_km if total_km else 0
+
+
+def _corridor_routes(parsed):
+    """Name routes only from what Amazon reports: the Yamuna Expressway route is the one that
+    mostly runs on it, the NH-19 route is the one that barely touches it. Never from guesses."""
+    shares = [_expressway_share(r, km) for r, _, km, _ in parsed]
+    expressway = max(range(len(parsed)), key=lambda i: shares[i])
+    if shares[expressway] < 0.5:
+        return None
+    others = [i for i in range(len(parsed)) if i != expressway and shares[i] < 0.2]
+    chosen = [(expressway, CORRIDORS[0])]
+    if others:
+        chosen.append((min(others, key=lambda i: shares[i]), CORRIDORS[1]))
+    out = []
+    for i, corridor in chosen:
+        _, path, km, mins = parsed[i]
+        out.append({"routeId": corridor["routeId"], "routeName": corridor["routeName"],
+                    "roadSummary": corridor["roadSummary"], "distanceKm": km,
+                    "durationMin": mins, "path": path,
+                    "minorRoadPenaltyMin": corridor["minorRoadPenaltyMin"]})
+    return out
+
+
 def aws_routes(origin, destination, client=None):
     if client is None:
         import boto3
@@ -58,26 +88,19 @@ def aws_routes(origin, destination, client=None):
         client = boto3.client("geo-routes", region_name=os.getenv("AWS_REGION", "ap-south-1"),
                               config=Config(connect_timeout=2, read_timeout=4,
                                             retries={"max_attempts": 1}))
-    routes = []
     try:
-        if _is_delhi_agra(origin, destination):
-            for c in CORRIDORS:  # one call per corridor, forced through its via-points
-                found = _call(client, origin, destination, c["via"])
-                if found:
-                    path, km, mins = _parse(found[0])
-                    routes.append({"routeId": c["routeId"], "routeName": c["routeName"],
-                                   "roadSummary": c["roadSummary"], "distanceKm": km,
-                                   "durationMin": mins, "path": path,
-                                   "minorRoadPenaltyMin": c["minorRoadPenaltyMin"]})
-        else:
-            for i, found in enumerate(_call(client, origin, destination, None), 1):
-                path, km, mins = _parse(found)
-                routes.append({"routeId": f"r{i}", "routeName": f"Route {i}",
-                               "roadSummary": "Amazon Location alternative", "distanceKm": km,
-                               "durationMin": mins, "path": path, "minorRoadPenaltyMin": 0})
+        found = _call(client, origin, destination)
+        parsed = [(r, *_parse(r)) for r in found]
     except Exception as exc:
         raise RoutingError(f"Amazon Location request failed: {type(exc).__name__}") from exc
-    return routes
+    if _is_delhi_agra(origin, destination):
+        named = _corridor_routes(parsed)
+        if named:
+            return named
+    return [{"routeId": f"r{i}", "routeName": f"Route {i}",
+             "roadSummary": "Amazon Location alternative", "distanceKm": km,
+             "durationMin": mins, "path": path, "minorRoadPenaltyMin": 0}
+            for i, (_, path, km, mins) in enumerate(parsed, 1)]
 
 
 def get_routes(origin, destination):

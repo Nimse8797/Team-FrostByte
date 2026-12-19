@@ -75,6 +75,31 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(r[0]["path"][0], (28.6139, 77.209))
         self.assertEqual((r[0]["distanceKm"], r[0]["durationMin"]), (212.0, 185))
 
+    def _spans(self, name, km):
+        return [{"Distance": km * 1000, "Names": [{"Value": name}]}] if km else []
+
+    def _route(self, km, minutes, spans, lng0=77.2):
+        leg = {"Geometry": {"LineString": [[lng0, 28.6139], [78.0081, 27.1767]]},
+               "VehicleLegDetails": {"Summary": {"Overview": {"Distance": km * 1000, "Duration": minutes * 60}},
+                                     "Spans": spans}}
+        return {"Legs": [leg]}
+
+    def test_corridors_are_named_from_amazon_road_names(self):
+        # Shaped like the real GeoRoutes result for the default trip (Dec 2026)
+        alt_exp = self._route(212.7, 163, self._spans("Yamuna Expressway", 153.8))
+        alt_nh = self._route(207.8, 178, self._spans("Delhi Road", 46.1))
+        alt_mix = self._route(216.3, 168, self._spans("Yamuna Expressway", 110.2))
+        client = SimpleNamespace(calculate_routes=lambda **kw: {"Routes": [alt_nh, alt_exp, alt_mix]})
+        r = aws_routes((28.6139, 77.209), (27.1767, 78.0081), client)
+        self.assertEqual([(x["routeId"], x["distanceKm"]) for x in r], [("r1", 212.7), ("r2", 207.8)])
+        self.assertIn("Yamuna", r[0]["routeName"])
+
+    def test_no_expressway_means_no_expressway_label(self):
+        plain = self._route(220, 200, self._spans("Delhi Road", 50))
+        client = SimpleNamespace(calculate_routes=lambda **kw: {"Routes": [plain]})
+        r = aws_routes((28.6139, 77.209), (27.1767, 78.0081), client)
+        self.assertEqual(r[0]["routeName"], "Route 1")
+
     def test_handler(self):
         ev = lambda m, p, b=None: {"requestContext": {"http": {"method": m}}, "rawPath": p, "body": b}
         self.assertEqual(lambda_handler(ev("GET", "/health"), None)["statusCode"], 200)
