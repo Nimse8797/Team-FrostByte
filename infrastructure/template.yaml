@@ -73,6 +73,10 @@ Resources:
               Action:
                 - geo-routes:CalculateRoutes
               Resource: !Sub 'arn:${AWS::Partition}:geo-routes:${AWS::Region}::provider/default'
+            - Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: '*'
       Events:
         Health:
           Type: HttpApi
@@ -91,6 +95,12 @@ Resources:
           Properties:
             ApiId: !Ref FrostByteApi
             Path: /replay
+            Method: POST
+        Voice:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FrostByteApi
+            Path: /voice
             Method: POST
 
   FrostByteLogGroup:

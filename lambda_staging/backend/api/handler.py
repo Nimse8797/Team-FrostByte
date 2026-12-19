@@ -9,6 +9,7 @@ from backend.routing.provider import RoutingError
 from . import deps
 from .planner import build_plan, iso
 from .validation import IST, BadRequest
+from .voice import VoiceSynthesisError, synthesize_voice
 
 log = logging.getLogger()
 log.setLevel(logging.INFO)
@@ -57,6 +58,9 @@ def lambda_handler(event, context):
             if not isinstance(body, dict) or not body.get("scenarioId"):
                 raise BadRequest("scenarioId is required.")
             response = reply(200, run_replay(body["scenarioId"]))
+        elif method == "POST" and path.endswith("/voice"):
+            body = json.loads(event.get("body") or "")
+            response = reply(200, synthesize_voice(body))
         else:
             response = fail(404, "NOT_FOUND", "Unknown endpoint.")
         _log_request(endpoint, method, response["statusCode"], started)
@@ -67,6 +71,10 @@ def lambda_handler(event, context):
         return response
     except RoutingError as exc:
         response = fail(502, "ROUTING_ERROR", str(exc))
+        _log_failure(endpoint, method, 502, exc, started)
+        return response
+    except VoiceSynthesisError as exc:
+        response = fail(502, "VOICE_ERROR", str(exc))
         _log_failure(endpoint, method, 502, exc, started)
         return response
     except ImportError as exc:

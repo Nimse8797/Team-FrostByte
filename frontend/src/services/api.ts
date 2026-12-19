@@ -5,6 +5,7 @@ import type {
   PlanResponse,
   SimulatedState,
   ValidationReport,
+  VoiceResponse,
 } from '../types/fogwindow';
 import { buildPlanResponse, buildReplayResponse } from '../mocks/mockGenerator';
 import validationReport from '../mocks/validationReport.json';
@@ -333,6 +334,33 @@ export async function fetchReplayScenario(params: {
   }
   await new Promise((r) => setTimeout(r, 200));
   return buildReplayResponse(scenarioId);
+}
+
+export async function fetchVoiceSummary(params: {
+  text: string;
+  language?: 'hi-IN' | 'en-IN';
+  mode: DataSourceMode;
+  apiBaseUrl: string;
+}): Promise<VoiceResponse> {
+  const { text, language = 'hi-IN', mode, apiBaseUrl } = params;
+  if (mode === 'mock') {
+    return {
+      audioBase64: '',
+      contentType: 'audio/mpeg',
+      voiceId: 'Aditi',
+      languageCode: language,
+      provider: 'mock-text-only',
+    };
+  }
+  const cleanBase = liveApiBaseUrl(apiBaseUrl);
+  return fetchJsonWithTimeout<VoiceResponse>(
+    `${cleanBase}/voice`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ text, language }),
+    },
+    15000
+  );
 }
 
 export function getValidationReport(): ValidationReport {

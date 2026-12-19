@@ -1,20 +1,30 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Info,
+  Loader2,
   MessageCircle,
   ShieldAlert,
+  Square,
+  Volume2,
+  X,
 } from 'lucide-react';
-import type { PlanResponse } from '../types/fogwindow';
+import type { DataSourceMode, PlanResponse } from '../types/fogwindow';
+import { fetchVoiceSummary } from '../services/api';
 import { formatIstTime } from '../utils/fogClassifier';
+import { base64ToAudioBlob, buildHindiTripSummary } from '../utils/voiceSummary';
 
 interface RecommendationBannerProps {
   plan: PlanResponse;
   onSelectRecommended: (departure: string, routeId: string) => void;
   onOpenReplay?: () => void;
   onShareWhatsApp?: () => void;
+  dataMode?: DataSourceMode;
+  apiBaseUrl?: string;
+  originLabel?: string;
+  destinationLabel?: string;
 }
 
 export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
@@ -22,9 +32,128 @@ export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
   onSelectRecommended,
   onOpenReplay,
   onShareWhatsApp,
+  dataMode = 'mock',
+  apiBaseUrl = '',
+  originLabel,
+  destinationLabel,
 }) => {
   const isPostpone = plan.advice === 'postpone_or_reassess';
   const { recommendation, quality, isHistoricalReplay, replayMeta } = plan;
+
+  const [voiceLoading, setVoiceLoading] = useState(false);
+  const [voicePlaying, setVoicePlaying] = useState(false);
+  const [voiceText, setVoiceText] = useState<string | null>(null);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+    setVoicePlaying(false);
+  };
+
+  useEffect(() => {
+    stopAudio();
+    setVoiceText(null);
+    setVoiceNotice(null);
+    return () => {
+      stopAudio();
+    };
+  }, [plan]);
+
+  const handleToggleHindiVoice = async () => {
+    if (voicePlaying) {
+      stopAudio();
+      return;
+    }
+
+    const summary = buildHindiTripSummary(plan, { originLabel, destinationLabel });
+    setVoiceText(summary);
+    setVoiceNotice(null);
+
+    if (dataMode !== 'live' || !apiBaseUrl.trim()) {
+      setVoiceNotice('Hindi text ready · Amazon Polly audio requires Live AWS API mode.');
+      return;
+    }
+
+    setVoiceLoading(true);
+    try {
+      const res = await fetchVoiceSummary({
+        text: summary,
+        language: 'hi-IN',
+        mode: dataMode,
+        apiBaseUrl,
+      });
+
+      if (!res.audioBase64) {
+        setVoiceNotice('Hindi text ready · Audio stream not available.');
+        return;
+      }
+
+      stopAudio();
+      const blob = base64ToAudioBlob(res.audioBase64, res.contentType || 'audio/mpeg');
+      const url = URL.createObjectURL(blob);
+      objectUrlRef.current = url;
+
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => stopAudio();
+      audio.onerror = () => {
+        stopAudio();
+        setVoiceNotice('Audio playback blocked by browser · Hindi summary shown below.');
+      };
+
+      setVoicePlaying(true);
+      setVoiceNotice(`Amazon Polly · ${res.voiceId} (${res.languageCode})`);
+      await audio.play();
+    } catch (err) {
+      stopAudio();
+      setVoiceNotice(
+        err instanceof Error
+          ? `Amazon Polly unavailable (${err.message}) · Hindi summary shown below.`
+          : 'Amazon Polly unavailable · Hindi summary shown below.'
+      );
+    } finally {
+      setVoiceLoading(false);
+    }
+  };
+
+  const voiceButtonLabel = voiceLoading
+    ? 'Loading audio…'
+    : voicePlaying
+    ? 'Stop Hindi'
+    : 'सुनें (Hindi)';
+
+  const renderVoiceButton = (isPostponeCard: boolean) => (
+    <button
+      type="button"
+      onClick={() => void handleToggleHindiVoice()}
+      disabled={voiceLoading}
+      title="Play Hindi voice summary via Amazon Polly"
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition disabled:opacity-60 ${
+        isPostponeCard
+          ? 'border-white/30 bg-white/10 text-white hover:bg-white/20'
+          : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+      }`}
+    >
+      {voiceLoading ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : voicePlaying ? (
+        <Square className="h-3.5 w-3.5 fill-current" />
+      ) : (
+        <Volume2 className="h-3.5 w-3.5" />
+      )}
+      <span>{voiceButtonLabel}</span>
+    </button>
+  );
 
   return (
     <div className="space-y-3 animate-zoom-in">
@@ -87,6 +216,7 @@ export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
+              {renderVoiceButton(true)}
               {onShareWhatsApp && (
                 <button
                   type="button"
@@ -140,6 +270,7 @@ export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
+              {renderVoiceButton(false)}
               {onShareWhatsApp && (
                 <button
                   type="button"
@@ -152,6 +283,33 @@ export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {voiceText && (
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-[#C3C7C5] bg-white px-4 py-3 text-xs text-[#161D1C]">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCEEE5] px-2 py-0.5 text-[11px] font-medium text-[#0E291F]">
+                <Volume2 className="h-3 w-3" />
+                Hindi Voice Summary
+              </span>
+              {voiceNotice && <span className="text-[11px] text-[#56615F]">{voiceNotice}</span>}
+            </div>
+            <p className="text-xs leading-relaxed text-[#293230]">{voiceText}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close Hindi voice summary"
+            onClick={() => {
+              stopAudio();
+              setVoiceText(null);
+              setVoiceNotice(null);
+            }}
+            className="rounded p-1 text-[#737876] hover:bg-[#EFF1EF] hover:text-[#161D1C]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 

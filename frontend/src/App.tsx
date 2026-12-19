@@ -366,6 +366,10 @@ export function App() {
                     }}
                     onOpenReplay={() => setActiveView('replay')}
                     onShareWhatsApp={handleShareWhatsApp}
+                    dataMode={dataMode}
+                    apiBaseUrl={apiBaseUrl}
+                    originLabel={planRequest.origin.label}
+                    destinationLabel={planRequest.destination.label}
                   />
 
                   <RouteMap

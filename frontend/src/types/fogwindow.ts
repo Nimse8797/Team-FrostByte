@@ -126,6 +126,14 @@ export interface HealthResponse {
   timestamp: string;
 }
 
+export interface VoiceResponse {
+  audioBase64: string;
+  contentType: string;
+  voiceId: string;
+  languageCode: string;
+  provider: string;
+}
+
 export interface MetarStationComparison {
   icao: string;
   stationName: string;
