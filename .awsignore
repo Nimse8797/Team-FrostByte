@@ -1,4 +1,15 @@
 .git/
+.gitignore
 .aws-sam/
+.pytest_cache/
+lambda_staging/
+**/__pycache__/
+**/*.pyc
+**/tests/
+**/test_*.py
+**/*_test.py
 frontend/
 frontend/**
+docs/
+tests/
+*.md

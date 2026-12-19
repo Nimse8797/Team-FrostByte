@@ -1,8 +1,16 @@
 version = 0.1
 
 [default.deploy.parameters]
-stack_name = "frostbyte-winter-safroute-dev"
+stack_name = "frostbyte-stack"
 region = "ap-south-1"
 template_file = "infrastructure/template.yaml"
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
+resolve_s3 = true
+s3_prefix = "frostbyte-stack"
+profile = "frostbyte-deploy"
+parameter_overrides = "AllowedOrigins=\"https://main.d2dc5g49oqfqo8.amplifyapp.com,http://localhost:5173\" RouteProvider=\"aws\""
+image_repositories = []
+
+[default.global.parameters]
+region = "ap-south-1"
