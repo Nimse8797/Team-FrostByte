@@ -63,6 +63,8 @@ def _expressway_share(route, total_km, name="yamuna expressway"):
 def _corridor_routes(parsed):
     """Name routes only from what Amazon reports: the Yamuna Expressway route is the one that
     mostly runs on it, the NH-19 route is the one that barely touches it. Never from guesses."""
+    if not parsed:
+        return None
     shares = [_expressway_share(r, km) for r, _, km, _ in parsed]
     expressway = max(range(len(parsed)), key=lambda i: shares[i])
     if shares[expressway] < 0.5:
