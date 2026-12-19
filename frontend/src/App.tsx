@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import type {
   AppView,
   DataSourceMode,
@@ -29,9 +29,14 @@ import { DepartureChart } from './components/DepartureChart';
 import { RouteCards } from './components/RouteCards';
 import { SegmentTimeline } from './components/SegmentTimeline';
 import { ConfidenceFreshnessPanel } from './components/ConfidenceFreshnessPanel';
-import { ReplayView } from './components/ReplayView';
-import { ValidationView } from './components/ValidationView';
 import { ApiConfigModal } from './components/ApiConfigModal';
+
+const ReplayView = lazy(() =>
+  import('./components/ReplayView').then((m) => ({ default: m.ReplayView }))
+);
+const ValidationView = lazy(() =>
+  import('./components/ValidationView').then((m) => ({ default: m.ValidationView }))
+);
 import {
   EmptyRoutesState,
   ErrorStateBanner,
@@ -165,9 +170,24 @@ export function App() {
   useEffect(() => {
     void checkHealth(dataMode, apiBaseUrl).then(setHealth).catch(() => setHealth(null));
     void runPlanner(planRequest, dataMode, apiBaseUrl, simulatedState, scenarioPreset);
-    void runReplay(replayScenarioId, dataMode, apiBaseUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Lazy-fetch replay only when the user actually opens Historical Replay
+  useEffect(() => {
+    if (activeView === 'replay' && !replayPlan && !loadingReplay && !replayError) {
+      void runReplay(replayScenarioId, dataMode, apiBaseUrl);
+    }
+  }, [
+    activeView,
+    replayPlan,
+    loadingReplay,
+    replayError,
+    replayScenarioId,
+    dataMode,
+    apiBaseUrl,
+    runReplay,
+  ]);
 
   const handleTestHealth = async (mode: DataSourceMode, url: string) => {
     try {
@@ -193,7 +213,11 @@ export function App() {
     setSimulatedState(nextSim);
     void handleTestHealth(nextMode, nextUrl);
     void runPlanner(planRequest, nextMode, nextUrl, nextSim, scenarioPreset);
-    void runReplay(replayScenarioId, nextMode, nextUrl);
+    setReplayPlan(null);
+    setReplayError(null);
+    if (activeView === 'replay') {
+      void runReplay(replayScenarioId, nextMode, nextUrl);
+    }
   };
 
   const handleShareSummary = async () => {
@@ -402,42 +426,48 @@ export function App() {
           )}
 
           {activeView === 'replay' && (
-            <ReplayView
-              activeScenarioId={replayScenarioId}
-              replayPlan={replayPlan}
-              loading={loadingReplay}
-              error={replayError}
-              isLiveMode={dataMode === 'live'}
-              selectedDeparture={replayDeparture}
-              selectedRouteId={replayRouteId}
-              selectedSegmentId={replaySegmentId}
-              zoomRequest={zoomRequest}
-              onSelectScenario={(id) => {
-                setReplayScenarioId(id);
-                void runReplay(id, dataMode, apiBaseUrl);
-              }}
-              onRetry={() => void runReplay(replayScenarioId, dataMode, apiBaseUrl)}
-              onSwitchToMock={() => {
-                setDataMode('mock');
-                void runReplay(replayScenarioId, 'mock', apiBaseUrl);
-              }}
-              onSelectDeparture={(dep) => {
-                setReplayDeparture(dep);
-                setReplaySegmentId(null);
-              }}
-              onSelectRoute={(rId) => {
-                setReplayRouteId(rId);
-                setReplaySegmentId(null);
-                triggerZoom('overview');
-              }}
-              onSelectSegment={(segId) => {
-                setReplaySegmentId(segId);
-                triggerZoom('segment', segId);
-              }}
-            />
+            <Suspense fallback={<PlannerLoadingSkeleton />}>
+              <ReplayView
+                activeScenarioId={replayScenarioId}
+                replayPlan={replayPlan}
+                loading={loadingReplay}
+                error={replayError}
+                isLiveMode={dataMode === 'live'}
+                selectedDeparture={replayDeparture}
+                selectedRouteId={replayRouteId}
+                selectedSegmentId={replaySegmentId}
+                zoomRequest={zoomRequest}
+                onSelectScenario={(id) => {
+                  setReplayScenarioId(id);
+                  void runReplay(id, dataMode, apiBaseUrl);
+                }}
+                onRetry={() => void runReplay(replayScenarioId, dataMode, apiBaseUrl)}
+                onSwitchToMock={() => {
+                  setDataMode('mock');
+                  void runReplay(replayScenarioId, 'mock', apiBaseUrl);
+                }}
+                onSelectDeparture={(dep) => {
+                  setReplayDeparture(dep);
+                  setReplaySegmentId(null);
+                }}
+                onSelectRoute={(rId) => {
+                  setReplayRouteId(rId);
+                  setReplaySegmentId(null);
+                  triggerZoom('overview');
+                }}
+                onSelectSegment={(segId) => {
+                  setReplaySegmentId(segId);
+                  triggerZoom('segment', segId);
+                }}
+              />
+            </Suspense>
           )}
 
-          {activeView === 'validation' && <ValidationView report={getValidationReport()} />}
+          {activeView === 'validation' && (
+            <Suspense fallback={<PlannerLoadingSkeleton />}>
+              <ValidationView report={getValidationReport()} />
+            </Suspense>
+          )}
         </main>
 
         <footer className="border-t border-[#C3C7C5]/80 bg-[#F6F8F7] py-4 text-xs text-[#56615F]">
