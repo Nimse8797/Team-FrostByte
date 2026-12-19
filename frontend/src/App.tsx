@@ -447,7 +447,7 @@ export function App() {
             </p>
             <p>
               Data attribution: Open-Meteo (CC BY 4.0) · Airport METAR (IEM) · Map tiles &copy;
-              OpenStreetMap / CARTO
+              OpenStreetMap contributors
             </p>
           </div>
         </footer>
