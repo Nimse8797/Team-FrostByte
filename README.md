@@ -4,7 +4,7 @@
 
 **Live Application (AWS Amplify):** https://main.d2dc5g49oqfqo8.amplifyapp.com
 
-FogWindow compares **when to leave** and **which route to take** on the **Delhi–Agra** winter corridor by evaluating forecast visibility at the estimated arrival time of each sampled road segment—and advises **postponing or reassessing later** when every option exceeds the configured fog-exposure or coverage threshold.
+FogWindow compares **when to leave** and **which route to take** across the **North India winter fog belt (`26.5°–29.5°N, 76.0°–79.0°E`)**—defaulting to **New Delhi → Agra**—by evaluating forecast visibility at the estimated arrival time of each sampled road segment, and advises **postponing or reassessing later** when every option exceeds the configured fog-exposure or coverage threshold.
 
 > **Safety & Methodology Notice:** FogWindow uses a deterministic visibility-band heuristic, not a trained ML model or official road-safety standard. It **never** labels any route `"safe"`, treats fog-adjusted durations as explicitly assumed estimates rather than guaranteed ETAs, and warns that forecast conditions may change rapidly.
 
@@ -14,8 +14,10 @@ FogWindow compares **when to leave** and **which route to take** on the **Delhi�
 
 ```text
 React + Vite + Tailwind + Leaflet + Recharts (AWS Amplify)
+   │  ├── Searchable Location Picker (27 regional hubs, OpenStreetMap Nominatim, custom lat/lng)
+   │  └── Share Trip Summary (WhatsApp wa.me link & clipboard copy)
    │
-   ▼  HTTPS (GET /health, POST /plan, POST /replay)
+   ▼  HTTPS (GET /health, POST /plan, POST /replay, POST /voice)
 Amazon API Gateway HTTP API (Prod stage, CORS configured)
    │
    ▼
@@ -24,13 +26,22 @@ Python 3.12 AWS Lambda (SAM: infrastructure/template.yaml)
    ├── Weather: Open-Meteo hourly forecast API (1 km location buckets, arrival-time matching)
    ├── Risk Engine: Deterministic visibility bands, fallback proxy, 70/30 peak guardrail
    ├── Replay: Deterministic saved historical-forecast scenarios (POST /replay)
+   ├── Voice: Amazon Polly Hindi MP3 summary synthesis (POST /voice, VoiceId Aditi, hi-IN)
    └── Cache & Monitoring: Amazon DynamoDB TTL table + CloudWatch logs & alarms
 ```
 
 ### Core API Endpoints
 - **`GET /health`** — Service status, version, and IST timestamp.
-- **`POST /plan`** — Validates origin/destination/departure window (`-24h` to `+7d`, 3–8 departure slots), fetches route alternatives and batched arrival-time weather, scores routes, and returns ranked options plus `proceed_with_care` or `postpone_or_reassess`.
+- **`POST /plan`** — Validates origin/destination (`26.5°–29.5°N, 76.0°–79.0°E`) and departure window (`-24h` to `+7d`, 3–8 departure slots), fetches route alternatives and batched arrival-time weather, scores routes, and returns ranked options plus `proceed_with_care` or `postpone_or_reassess`.
 - **`POST /replay`** — Loads saved historical foggy-morning datasets (`replay-2025-12-24-forecast-miss`, `replay-2025-12-29-dense`, `replay-2025-12-29-partial`), visibly labelled `Historical replay · Demo data`.
+- **`POST /voice`** — Validates a short trip summary (`<= 600` chars, `hi-IN` / `en-IN`) and calls **Amazon Polly** (`VoiceId: Aditi`, `OutputFormat: mp3`) to return Base64 `audio/mpeg` audio.
+
+### Key Frontend Capabilities
+- **Departure & Route Comparison:** Hero decision banner, interactive Leaflet corridor map (`OpenStreetMap` tiles) with zoom-to-segment and click-to-inspect, Recharts departure exposure chart, ranked route comparison cards, and color-coded segment timeline.
+- **Flexible North India Location Selection:** Choose from **27 curated hubs** across Delhi NCR, Western UP, Haryana, and NE Rajasthan, **Swap** origin/destination, search any place via **OpenStreetMap Nominatim** (bounded to `26.5°–29.5°N, 76.0°–79.0°E`), or enter **custom `lat, lng` coordinates**.
+- **WhatsApp & Clipboard Trip Sharing:** One-click **WhatsApp** share (`https://wa.me/?text=...`) and **Copy** button in both the sidebar and recommendation banner, including confidence, fog exposure, historical-replay disclaimer (when applicable), and `"conditions may change"` notice (never uses `"safe"`).
+- **Hindi Audio Summaries (Amazon Polly):** Play/Stop button (**सुनें (Hindi)**) on live planner recommendations calls `POST /voice` and streams the MP3 summary (with on-screen Hindi transcript fallback if audio is unavailable; hidden in Historical Replay so replay data is never spoken as live weather).
+- **Lazy-Loaded Replay & Validation Views:** Separate navigation tabs for Historical Replay and VIDP METAR Forecast Validation, plus a collapsible Segment Inspector drawer and Mock Contract QA simulator (`normal`, `loading`, `partial`, `empty`, `error`).
 
 ---
 
@@ -87,10 +98,10 @@ Forecast visibility from Open-Meteo historical forecasts was validated against r
 
 ### 1. Run All Automated Tests
 ```bash
-# Backend, cache, risk, weather & replay tests (50 tests)
+# Backend API, Polly voice, cache, risk, weather & replay tests (54 tests)
 python -m pytest -q
 
-# Frontend unit tests (17 tests) and production build
+# Frontend unit tests (26 tests) and production build
 cd frontend
 npm install
 npm test
@@ -133,14 +144,14 @@ sam deploy --config-file infrastructure/samconfig.toml
 ---
 
 ## What Is Implemented vs. Simulated vs. Future Work
-- **Genuinely implemented:** Live Amazon Location `geo-routes` routing, batched arrival-time Open-Meteo visibility lookups, deterministic visibility classification & fallback proxy, peak-segment guardrail, postpone logic, DynamoDB TTL caching, CloudWatch alarms/logging, real `VIDP` METAR validation, and interactive segmented map + departure charts.
-- **Simulated / historical:** `POST /replay` uses saved historical Open-Meteo forecasts (with simulated visibility gaps in `replay-2025-12-29-partial`), visibly labelled as historical demo data; `fixture` routing mode is a saved fallback when live routing is disabled; travel slowdown (`α=0.4`) and optional minor-road penalty (`12 min`, off by default) are explicit assumptions rather than live traffic.
-- **Future work:** Live traffic / highway sensor feeds, additional METAR/highway station coverage beyond VIDP, optional Amazon Bedrock explanation refinement, and Hindi audio summaries via Amazon Polly.
+- **Genuinely implemented:** Live Amazon Location `geo-routes` routing, batched arrival-time Open-Meteo visibility lookups, deterministic visibility classification & fallback proxy, peak-segment guardrail, postpone logic, DynamoDB TTL caching, CloudWatch alarms/logging, real `VIDP` METAR validation, interactive segmented map + departure charts, searchable North India location picker (`27` hubs + OpenStreetMap Nominatim search + custom coordinates inside `26.5°–29.5°N, 76.0°–79.0°E` + swap), WhatsApp (`wa.me`) & clipboard trip-summary sharing, and Hindi MP3 audio summaries via **Amazon Polly** (`POST /voice`, `VoiceId: Aditi`, `hi-IN`, hidden on Historical Replay).
+- **Simulated / historical:** `POST /replay` uses saved historical Open-Meteo forecasts (with simulated visibility gaps in `replay-2025-12-29-partial`), visibly labelled as historical demo data; Mock Contract mode (`VITE_DEFAULT_DATA_MODE=mock` or unset `VITE_API_BASE_URL`) simulates local weather curves (including synthetic alternate corridors when testing custom non-Delhi–Agra origin/destination pairs locally) and provides a Hindi transcript fallback without calling Amazon Polly; `fixture` routing mode is a saved Delhi–Agra fallback; travel slowdown (`α=0.4`) and optional minor-road penalty (`12 min`, off by default) are explicit assumptions rather than live traffic.
+- **Future work:** Live traffic / highway sensor feeds, additional METAR/highway station coverage beyond VIDP, expanding geographic bounds beyond `26.5°–29.5°N, 76.0°–79.0°E`, and optional Amazon Bedrock explanation refinement.
 
 ---
 
 ## Data Attribution
 - **Weather forecasts:** Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under **CC BY 4.0** (visibility values classified into fog bands by FogWindow).
 - **Airport observations:** METAR visibility observations via the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/), Iowa State University.
-- **Routing:** Amazon Location Service (`geo-routes`).
-- **Map tiles:** &copy; OpenStreetMap contributors (`https://tile.openstreetmap.org/`).
+- **Routing & voice synthesis:** Amazon Location Service (`geo-routes`) and Amazon Polly.
+- **Map tiles & place search:** &copy; OpenStreetMap contributors (`https://tile.openstreetmap.org/` and Nominatim).
