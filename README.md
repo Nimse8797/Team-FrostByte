@@ -3,7 +3,7 @@
 **AWS Winter Hacks | 17–20 December 2026**
 
 **Live Application (AWS Amplify):** https://main.d2dc5g49oqfqo8.amplifyapp.com  
-**Project Write-up (PDF):** https://drive.google.com/file/d/17aKFT3TiA68yYgqzS-oeIM0SLiSFrJoC/view?usp=sharing · **Repo Write-up:** [`docs/WRITEUP.md`](./docs/WRITEUP.md)
+**Project Write-up (PDF):**https://drive.google.com/file/d/1vpOz0p_Xn41r8WXy5_et3TKgDmUoodwM/view?usp=sharing · **Repo Write-up:** [`docs/WRITEUP.md`](./docs/WRITEUP.md)
 
 FogWindow compares **when to leave** and **which route to take** across the **North India winter fog belt (`26.5°–29.5°N, 76.0°–79.0°E`)**—defaulting to **New Delhi → Agra**—by evaluating forecast visibility at the estimated arrival time of each sampled road segment, and advises **postponing or reassessing later** when every option exceeds the configured fog-exposure or coverage threshold.
 
@@ -100,9 +100,9 @@ Forecast visibility from Open-Meteo historical forecasts was validated against r
 | Member | Role & Contributions | AI Tools |
 | :--- | :--- | :--- |
 | **Member 1: Rohit (`RohitPatil1205`)** | Backend core & routing (`backend/api/`, `backend/routing/`): validation, geometry sampling, arrival-time ETAs, departure-window orchestration & ranking, backend tests, live GeoRoutes debugging, voice/routing redeployments, live routing verification, `tests/smoke_test.py`, `backend/README.md`. | Claude |
-| **Member 2: Vaishnavi Nimse** | Frontend (`frontend/`): Trip Planner, chart, map + Segment Inspector, Replay & Validation views, Mock/Live switcher (`26` tests), Hindi voiceover (`POST /voice`, Polly, player, replay safeguards, `4` Python tests), WhatsApp/clipboard share, 27-hub location picker + search, production debugging & root `README.md`. | Antigravity; Google Stitch (UI); Claude |
+| **Member 2: Vaishnavi Nimse** | Frontend (`frontend/`): Trip Planner, chart, map + Segment Inspector, Replay & Validation views, Mock/Live switcher (`26` tests), Hindi voiceover (`POST /voice`, Polly, player, replay safeguards, `4` Python tests), WhatsApp/clipboard share, 27-hub location picker + search, AWS Amplify hosting, production debugging & root `README.md`. | Antigravity; Google Stitch (UI); Claude |
 | **Member 3: Shriya Amilkanthwar** | Open-Meteo weather client (`1 km` buckets, stale safeguards), deterministic risk/exposure engine (bands, proxy, Avoidance Score, `70/30` guardrail, postpone logic), Replay scenarios, VIDP METAR validation study, and QA reviews (date-drift, timeout, map tiles, replay-voice). | Claude; ChatGPT |
-| **Member 4: Siddhi More** | AWS SAM infrastructure (API Gateway, Lambda, DynamoDB, CloudWatch alarms), DynamoDB weather cache & logging tests, least-privilege IAM, deployment role, AWS Amplify hosting & SAM stack deployments. | OpenCode; ChatGPT |
+| **Member 4: Siddhi More** | AWS SAM infrastructure (API Gateway, Lambda, DynamoDB, CloudWatch alarms), DynamoDB weather cache & logging tests, least-privilege IAM, deployment role, & SAM stack deployments. | OpenCode; ChatGPT |
 
 ---
 
