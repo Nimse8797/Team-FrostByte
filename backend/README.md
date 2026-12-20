@@ -42,3 +42,7 @@ The Lambda package is `lambda_staging/`, a mirror of `backend/` without tests. A
 - Live routing results are not cached, so each `/plan` request makes one Amazon Location call.
 - Only the default Delhi–Agra pair gets the Yamuna Expressway and NH-19 names.
 - Fog levels are a project heuristic, not a road-safety standard. No route is ever labelled "safe", and conditions may change.
+
+## Other endpoints
+
+- `POST /voice` (P2): Amazon Polly (voice Aditi, Hindi or Indian English) turns a short trip summary (up to 600 characters) into MP3 audio, returned as base64. It speaks text built by the frontend from the computed `/plan` result; it adds no new facts.
