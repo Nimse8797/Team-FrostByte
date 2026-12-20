@@ -216,7 +216,7 @@ export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
-              {renderVoiceButton(true)}
+              {!isHistoricalReplay && renderVoiceButton(true)}
               {onShareWhatsApp && (
                 <button
                   type="button"
@@ -270,7 +270,7 @@ export const RecommendationBanner: React.FC<RecommendationBannerProps> = ({
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
-              {renderVoiceButton(false)}
+              {!isHistoricalReplay && renderVoiceButton(false)}
               {onShareWhatsApp && (
                 <button
                   type="button"

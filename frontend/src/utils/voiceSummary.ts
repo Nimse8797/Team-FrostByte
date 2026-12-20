@@ -7,10 +7,14 @@ export function buildHindiTripSummary(
 ): string {
   const origin = (labels?.originLabel ?? 'नई दिल्ली').split('(')[0].trim();
   const destination = (labels?.destinationLabel ?? 'आगरा').split('(')[0].trim();
+  const replayPrefix = plan.isHistoricalReplay
+    ? 'यह ऐतिहासिक डेमो डेटा है, लाइव मौसम नहीं। '
+    : '';
+  const summaryLabel = plan.isHistoricalReplay ? 'ऐतिहासिक रीप्ले सारांश' : 'फ़ॉगविंडो सारांश';
 
   if (plan.advice === 'postpone_or_reassess') {
     return (
-      `फ़ॉगविंडो सलाह (${origin} से ${destination}): अभी यात्रा स्थगित करने या बाद में फिर जांचने की सलाह है। ` +
+      `${replayPrefix}फ़ॉगविंडो ${plan.isHistoricalReplay ? 'डेमो ' : ''}सलाह (${origin} से ${destination}): अभी यात्रा स्थगित करने या बाद में फिर जांचने की सलाह है। ` +
       `वेदर कवरेज ${plan.quality.weatherCoveragePct} प्रतिशत है। मौसम की स्थिति बदल सकती है।`
     );
   }
@@ -30,7 +34,7 @@ export function buildHindiTripSummary(
       : '';
 
   return (
-    `फ़ॉगविंडो सारांश (${origin} से ${destination}): सुबह ${depIst} बजे ${routeName} से प्रस्थान में कम कोहरे की संभावना है। ` +
+    `${replayPrefix}${summaryLabel} (${origin} से ${destination}): सुबह ${depIst} बजे ${routeName} से प्रस्थान में कम कोहरे की संभावना है। ` +
     `${exposureClause}मौसम की स्थिति बदल सकती है।`
   );
 }

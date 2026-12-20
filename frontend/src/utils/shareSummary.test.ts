@@ -92,6 +92,14 @@ describe('Hindi Polly voice summary', () => {
     const postponePlan = buildPlanResponse(DEFAULT_PLAN_REQUEST, { scenarioType: 'severe_postpone' });
     const postponeHindi = buildHindiTripSummary(postponePlan);
     expect(postponeHindi).toContain('स्थगित');
+
+    const replayPlan = buildPlanResponse(DEFAULT_PLAN_REQUEST, {
+      scenarioType: 'optimal_later',
+      isHistoricalReplay: true,
+    });
+    const replayHindi = buildHindiTripSummary(replayPlan);
+    expect(replayHindi).toContain('यह ऐतिहासिक डेमो डेटा है');
+    expect(replayHindi).not.toContain('सुरक्षित');
   });
 
   it('decodes base64 audio bytes into an audio/mpeg Blob', async () => {
