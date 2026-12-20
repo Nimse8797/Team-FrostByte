@@ -7,7 +7,7 @@
 | :--- | :--- |
 | **Live Application** | https://main.d2dc5g49oqfqo8.amplifyapp.com |
 | **GitHub Repository** | https://github.com/Nimse8797/Team-FrostByte |
-| **Write-up PDF (Google Drive)** | https://drive.google.com/file/d/17aKFT3TiA68yYgqzS-oeIM0SLiSFrJoC/view?usp=sharing |
+| **Write-up PDF (Google Drive)** | https://drive.google.com/file/d/1vpOz0p_Xn41r8WXy5_et3TKgDmUoodwM/view?usp=sharing |
 | **Region** | AWS `ap-south-1` (Mumbai) |
 
 ---
@@ -77,9 +77,9 @@ Open-Meteo forecast visibility was checked against VIDP METAR reports (Iowa Envi
 | Member | Contribution | AI Tools |
 | :--- | :--- | :--- |
 | **Member 1: Rohit (`RohitPatil1205`)** | Backend core and routing (`backend/api/`, `backend/routing/`): validation, geometry sampling, arrival-time ETAs, departure-window orchestration and ranking. Backend tests, live GeoRoutes debugging, live redeployments of the routing fix and voice release, live routing verification against Amazon road data, `tests/smoke_test.py`, `backend/README.md`. | Claude |
-| **Member 2: Vaishnavi Nimse** | Frontend (`frontend/`): Trip Planner, comparison chart, map with Segment Inspector, Replay and Validation views, Mock/Live switcher (`26` tests). Hindi voiceover (`POST /voice`, Polly, Play/Stop player, replay safeguards, `4` Python tests). WhatsApp and clipboard sharing, 27-hub location picker with search. Production debugging (IST dates, Amplify live mode, map tiles, timeouts) and root `README.md`. | Antigravity; Google Stitch (UI); Claude |
+| **Member 2: Vaishnavi Nimse** | Frontend (`frontend/`): Trip Planner, comparison chart, map with Segment Inspector, Replay and Validation views, Mock/Live switcher (`26` tests). Hindi voiceover (`POST /voice`, Polly, Play/Stop player, replay safeguards, `4` Python tests). WhatsApp and clipboard sharing, 27-hub location picker with search.Amplify hosting. Production debugging (IST dates, Amplify live mode, map tiles, timeouts) and root `README.md`. | Antigravity; Google Stitch (UI); Claude |
 | **Member 3: Shriya Amilkanthwar** | Weather client (Open-Meteo, 1 km buckets, stale-data safeguards), deterministic risk and exposure engine (bands, proxy, Avoidance Score, 70/30 guardrail, postpone logic), Replay scenarios, VIDP METAR validation study, and QA reviews that caught the date-drift, timeout, tile and replay-voice issues. | Claude; ChatGPT |
-| **Member 4: Siddhi More** | AWS SAM infrastructure (API Gateway, Lambda, DynamoDB, CloudWatch alarms), DynamoDB weather cache and logging tests, least-privilege IAM, deployment role, Amplify hosting and SAM stack deployments. | OpenCode; ChatGPT |
+| **Member 4: Siddhi More** | AWS SAM infrastructure (API Gateway, Lambda, DynamoDB, CloudWatch alarms), DynamoDB weather cache and logging tests, least-privilege IAM, deployment role,  and SAM stack deployments. | OpenCode; ChatGPT |
 
 ---
 
